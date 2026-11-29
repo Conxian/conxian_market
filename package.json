@@ -1,7 +1,7 @@
 {
   "name": "@conxian/market-sdk",
   "version": "0.2.4",
-  "description": "Conxian Market SDK — full integration bridge: fee calculator, gateway client, verification, settlement, and SDK capability wiring for all 27 enclave-sdk + lib-conxian-core modules.",
+  "description": "Conxian Market SDK — full integration bridge: fee calculator, gateway client, verification, settlement, and SDK capability wiring across the enclave-sdk + lib-conxian-core modules.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -32,9 +32,12 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@scure/bip39": "^2.4.0",
+    "@stacks/clarinet-sdk": "^4.0.0",
+    "@stacks/transactions": "^7.7.0",
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.1"
   },
   "keywords": [
     "conxian",

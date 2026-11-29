@@ -1,7 +1,23 @@
 # Conxian Funding & Economics: Multi-Dimensional DeFi Monetary System
 
-> **Status:** Active Research | **Last Updated:** 2026-07-15  
-> **Version:** 1.0 | **Owner:** Conxian Labs
+> **Status:** Partially superseded (2026-11-14) | **Last Updated:** 2026-11-14  
+> **Version:** 1.1 | **Owner:** Conxian Labs
+>
+> ⚠️ **SUPERSEDED BY ADR-007.** The fee **level** and the **5-stream revenue
+> model** below are retired. `docs/adr/ADR_007_TWO_PRODUCT_RATE_MODEL.md`
+> (Accepted) replaces them:
+>
+> - **Two products, one split rule.** Rail (raw x402/M2M) = ADR-005 dynamic fee;
+>   matched job (job card + escrow + SLA + dispute) = **10% take, builder keeps
+>   90%**. The take is split **50/30/20**. There is **no 2% platform fee** and
+>   **no second 10% "ecosystem" deduction** on the builder.
+> - **The 5-stream table is retired.** Only the protocol take is real today.
+>   "Premium surcharge", "institutional", "community pools" and "staking yield"
+>   have **no collection path** and are not revenue. See issues #364/#366.
+> - **§4.1 cost base is 10× the actual ask.** The real funding ask is **USD
+>   24,000/yr** (HRF/Spiral/OpenSats), not $240,000. See issue #369.
+>
+> Sections below are retained for history and are annotated where they diverge.
 
 ---
 
@@ -45,8 +61,8 @@ This document defines the **Multi-Dimensional DeFi Monetary System** for the Con
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                    TOTAL PROTOCOL FEE: 2%                       │
-│                         (Launch Rate)                           │
+│         PLATFORM TAKE: 10% matched job / dynamic rail           │
+│            (ADR-007 — supersedes the retired 2%)                │
 └─────────────────────────────────────────────────────────────────┘
                     │
                     ├── 50% → Operations Treasury
@@ -66,19 +82,30 @@ This document defines the **Multi-Dimensional DeFi Monetary System** for the Con
                               └── Bug Bounty & Security
 ```
 
-### 2.2 Layer 2: Fee Decay Timeline
+> The retired static 2% rate is superseded by ADR-005 (Accepted 2026-11-14).
+> The 50/30/20 split of the collected fee is unchanged.
 
-| Phase | Duration | Fee Rate | Rationale |
-|:------|:--------:|:--------:|:----------|
-| **Launch Stabilization** | 0-12 months | 2.0% | Fund operations; prove model |
-| **Growth Phase** | 12-36 months | 1.5% | Reduce as volume increases |
-| **Mature Ecosystem** | 36+ months | 1.0% | Sustainable long-term rate |
+### 2.2 Layer 2: Fee Rate Schedule (ADR-005)
 
-> **Note:** Fee reductions are **DAO-governed** and require 60% approval. Emergency pause allowed via multisig.
+| Volume tier (30-day) | Fee Rate | Rationale |
+|:---------------------|:--------:|:----------|
+| **TIER_1** | 0.50% | Launch / low volume |
+| **TIER_2** | 0.25% | Scale |
+| **TIER_3** | 0.15% | High volume |
+| **TIER_4** | 0.10% | High-velocity M2M |
 
-### 2.3 Layer 3: Revenue Allocation Matrix (80/10/10 Integration)
+> Every settlement also carries a **per-rail flat floor** (`rail_cost × 1.25`), so
+> the fee never rounds to zero on micro-settlements. Rate changes are
+> **DAO-governed**; emergency pause via 2-of-3 multisig.
 
-The builder revenue matrix remains unchanged:
+### 2.3 Layer 3: Revenue Allocation Matrix — superseded by ADR-007
+
+> **Superseded (2026-11-14).** The 80/10/10-of-net matrix below was the pre-ADR-007
+> model. It is retired: it implied a second ~20% deduction on the builder, which
+> contradicts the ADR-005 rail rate and the matched-job 90/10 take. Retained for
+> history. Current model: [ADR-007](../adr/ADR_007_TWO_PRODUCT_RATE_MODEL.md).
+
+The retired 80/10/10 builder matrix applied to the **net** (`gross − protocol fee`):
 
 | Recipient | Allocation | Purpose |
 |:----------|:----------:|:--------|
@@ -86,8 +113,9 @@ The builder revenue matrix remains unchanged:
 | **Platform Treasury** | 10% | Operations & development |
 | **Ecosystem Stakeholders** | 10% | Governance incentives |
 
-**Of the 10% Platform Treasury:**
-- 50% → Operations (~$X/year based on volume)
+**Under ADR-007 there is one split rule** — the platform's **take** (Product A rail
+fee, or Product B matched-job 10% take) splits 50/30/20:
+- 50% → Operations
 - 30% → Founder Compensation Pool
 - 20% → Ecosystem Growth
 
@@ -150,12 +178,13 @@ All 17 core modules wired across 5 consumers. New settlement rails unlocked:
 
 | Tier | Verification | Fee | Revenue Mix Target |
 |:----:|:------------|:---:|:------------------:|
-| **Strict** | TEE + ZK | Negotiated | 10% of volume (high value) |
-| **Managed** | Enclave attestation | 2% + 0.5% premium | 40% of volume |
-| **Expedient** | Light client | 2% flat | 50% of volume |
+| **Strict** | TEE + ZK | Dynamic (ADR-005) | 10% of volume (high value) |
+| **Managed** | Enclave attestation | Dynamic (ADR-005) | 40% of volume |
+| **Expedient** | Light client | Dynamic (ADR-005) | 50% of volume |
 | **ObserverOnly** | None | Free | 0% (discovery only) |
 
-> Premium tier (+0.5% on Managed, negotiated on Strict) funds enclave attestation infrastructure.
+> ⚠️ The "+0.5% premium" is **retired** (ADR-007): no premium collection path
+> exists. Rail rates are the ADR-005 dynamic schedule (0.50%→0.10% + cost floor).
 
 #### Babylon Treasury Staking (MARKET-014)
 
@@ -173,7 +202,7 @@ All 17 core modules wired across 5 consumers. New settlement rails unlocked:
 | Mint fee (e-cash issue) | 0.1–0.5% | Community governance |
 | Market protocol fee | 1% (reduced) | Conxian treasury |
 
-> Reduced to 1% (vs 2%) because community bears operational costs. Revenue from ecosystem-scale adoption.
+> Reduced (community bears operational costs). Standard rate is the ADR-005 dynamic model, not 2%.
 
 #### Statechain VTXO Fees (MARKET-010)
 
@@ -181,9 +210,14 @@ All 17 core modules wired across 5 consumers. New settlement rails unlocked:
 |-----------|----:|---------------|
 | VTXO creation | 0.1% of amount | Micro — low margin, high volume |
 | VTXO transfer | Flat 100 sats | Near-zero — infrastructure play |
-| Market protocol fee | 2% | Standard settlement revenue |
+| Market protocol fee | ADR-005 dynamic (0.50%→0.10% + floor) | Standard settlement revenue |
 
 #### Updated Revenue Projections
+
+> ⚠️ **RETIRED (ADR-007).** The "5-stream" model below is **not revenue**: only
+> the protocol take collects. Premium surcharge, institutional, community pools
+> and staking yield have **no collection path** (#364/#366). The real two-product
+> projection is in `FEE_MODEL_GROWTH_AND_ALIGNMENT.md` §3. Retained for history.
 
 | Scenario | Volume | 2% Base | +0.5% Premium | Staking Yield | Fedimint 1% | **Total** |
 |----------|-------:|--------:|:------------:|:------------:|:----------:|----------:|
@@ -191,25 +225,41 @@ All 17 core modules wired across 5 consumers. New settlement rails unlocked:
 | Growth (mo 4–6) | $3M/mo | $60K | $3K | $400 | $1.5K | **$64.9K** |
 | Mature (mo 7–12) | $10M/mo | $200K | $15K | $800 | $5K | **$220.8K** |
 
-> Break-even ($240K/year = $20K/mo) achieved at $1M monthly volume.
-> Full operational sustainability at $10M/mo with contributions from all 5 streams.
+> ~~Break-even ($240K/year = $20K/mo) achieved at $1M monthly volume.~~
+> The cost base is **$24K/yr** (issue #369), not $240K. Under the ADR-007 model the
+> two-product take is the only collected stream.
 
-#### Per-Rail Revenue Breakdown
+> The per-rail floor raises the *effective* rate above 0.50% on small
+> settlements, so realised revenue sits between the floor and the headline rate.
+
+#### Per-Rail Revenue Breakdown (ADR-005: one rate, 0.50%)
+
+> ⚠️ **RETIRED (ADR-007).** Rail rates below are the old static matrix. The rail
+> product now uses the single ADR-005 dynamic schedule; there is no per-rail 2%
+> and no premium surcharge. Retained for history.
 
 | Rail | Volume Share | Rate | Monthly Rev (@$1M vol) | Monthly Rev (@$10M vol) |
 |------|:-----------:|-----:|----------------------:|------------------------:|
-| ALEX/Stacks | 35% | 2% | $7,000 | $70,000 |
-| sBTC | 25% | 2% | $5,000 | $50,000 |
-| Lightning | 15% | 1% | $1,500 | $15,000 |
-| Fedimint | 10% | 1% | $1,000 | $10,000 |
-| EVM (ERC-8183) | 10% | 2% | $2,000 | $20,000 |
-| Statechain (Spark) | 3% | 2% | $600 | $6,000 |
-| RGB | 2% | 2% | $400 | $4,000 |
-| Premium surcharge | (25% of vol) | +0.5% | $1,250 | $12,500 |
+| ALEX/Stacks | 35% | 0.50% | $1,750 | $17,500 |
+| sBTC | 25% | 0.50% | $1,250 | $12,500 |
+| Lightning | 15% | 0.50% | $750 | $7,500 |
+| Fedimint | 10% | 0.50% | $500 | $5,000 |
+| EVM (ERC-8183) | 10% | 0.50% | $500 | $5,000 |
+| Statechain (Spark) | 3% | 0.50% | $150 | $1,500 |
+| RGB | 2% | 0.50% | $100 | $1,000 |
+| **Base total** | **100%** | | **$5,000** | **$50,000** |
+| Premium surcharge (not active) | (25% of vol) | +0.5% | $1,250 | $12,500 |
 | Babylon yield | N/A | 3-5% APY | $150 | $800 |
-| **Total** | **100%** | | **$21,100** | **$220,800** |
+
+> Per ADR-005 the percentage is a **single** volume-based rate — rail differences
+> live only in the flat floor, not the rate. The retired table showed 2%/1% per
+> rail.
 
 #### Revenue Distribution (50/30/20)
+
+> Figures below are the **retired 2%-basis** illustration; under ADR-005 the base
+> is ~4× lower (see the projection table above). The 50/30/20 split ratio is
+> unchanged.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -242,7 +292,11 @@ All 17 core modules wired across 5 consumers. New settlement rails unlocked:
 
 ### 4.1 Minimum Viable Treasury (MVT)
 
-At launch, we target **12-month runway** minimum:
+> ⚠️ **CORRECTED (issue #369).** The table below is a **10× overstatement**. The
+> real, filed funding ask is **USD 24,000 / 12 months** (HRF/Spiral/OpenSats) and
+> the real infrastructure burn is **~$0/mo** (Render free ×5; CF/Supabase/Neon
+> free). The $20,000/mo figure was an aspiration, not a cost base. Retained for
+> history; the authoritative figure is $24,000/yr.
 
 | Cost Category | Monthly Estimate | Annual |
 |:--------------|:----------------:|:------:|
@@ -251,25 +305,32 @@ At launch, we target **12-month runway** minimum:
 | **Security Audits** | $5,000 | $60,000 |
 | **Legal/Compliance** | $2,000 | $24,000 |
 | **Operations** | $2,000 | $24,000 |
-| **Total** | **$20,000** | **$240,000** |
+| **Total (aspirational)** | **$20,000** | **$240,000** |
+| **Actual ask** | **$2,000** | **$24,000** |
 
 ### 4.2 Break-Even Volume Calculation
 
 ```
-Required Annual Revenue = $240,000
-Platform Fee = 2%
-Break-Even Volume = $240,000 / 0.02 = $12,000,000/year
-Break-Even Volume = $12M / 365 = ~$33,000/day
+Actual Annual Ask        = $24,000            (not $240,000 — issue #369)
+Matched-job take         = 10%                (ADR-007)
+Break-Even Volume        = $24,000 / 0.10     = $240,000/year  (~$658/day)
+Rail take (0.50% launch) = $24,000 / 0.005    = $4,800,000/year (~$13,150/day)
 ```
+
+> Under ADR-007 the two products have very different break-even volumes: a
+> **10% matched-job take breaks even at $240k/yr**; the **0.50% rail needs $4.8M/yr**.
+> The matched-job product is the survival engine; the rail is the land product.
 
 ### 4.3 Volume Milestones
 
 | Milestone | Daily Volume | Annual Revenue | Runway |
 |:----------|:------------:|:--------------:|:------:|
-| **Break-Even** | $33,000 | $240K | 12 months |
-| **Sustainable** | $100,000 | $730K | 36+ months |
-| **Growth** | $500,000 | $3.65M | Expansion mode |
-| **Mature** | $1,000,000+ | $7.3M+ | Full decentralization |
+| **Break-Even (ADR-005 @0.50%)** | $131,500 | $240K | 12 months |
+| **Sustainable** | $400,000 | $730K | 36+ months |
+| **Growth** | $2,000,000 | $3.65M | Expansion mode |
+| **Mature** | $4,000,000+ | $7.3M+ | Full decentralization |
+
+> Volumes scaled from the retired 2%-basis table (×4 for the 0.50% rate).
 
 ---
 
@@ -319,7 +380,10 @@ Following DAO treasury best practices:
 
 ## 7. Comparison: 1% vs 4.5% vs Industry
 
-### 7.1 The Case for 2% (Balanced)
+### 7.1 Historical Comparison (pre-ADR-005)
+
+> This analysis predates ADR-005; the rate was later set to the dynamic model
+> (0.50%→0.10% + per-rail floor), not 2%.
 
 | Model | Rate | Pros | Cons |
 |:------|:----:|:-----|:-----|
@@ -332,7 +396,7 @@ Following DAO treasury best practices:
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│              RECOMMENDED: 2% Total Fee                 │
+│   SUPERSEDED: rate is ADR-005 dynamic (0.50%→0.10%) │
 ├────────────────────────────────────────────────────────┤
 │ ✅ More legally defensible than 4.5%                  │
 │ ✅ Sustainable 12-month runway at launch               │
@@ -359,14 +423,14 @@ Following DAO treasury best practices:
 - [ ] Execute ALEX IDO
 - [ ] Initialize settlement pools (sBTC/USDC)
 - [ ] Activate 80/10/10 yield matrix
-- [ ] Enable protocol fee collection (2%)
+- [ ] Enable protocol fee collection (ADR-005 dynamic)
 - [ ] Begin monthly treasury reporting
 
 ### Phase 3: Stabilization (Months 3-12)
 - [ ] Monitor volume vs. break-even
 - [ ] Quarterly security audits
 - [ ] Governance token distribution
-- [ ] Evaluate fee adjustment (2% → 1.5%)
+- [ ] Evaluate fee adjustment (ADR-005 volume-decay tiers)
 
 ---
 
@@ -378,7 +442,7 @@ Following DAO treasury best practices:
 | **Daily Volume** | $33K+ | $15K | $5K |
 | **Protocol Revenue** | $20K/month | $10K/month | $3K/month |
 | **Active Builders** | 50+ | 20 | 5 |
-| **Platform Fee APY** | 2% | N/A | N/A |
+| **Protocol Fee (launch)** | 0.50% | N/A | N/A |
 
 ---
 
@@ -396,28 +460,40 @@ Following DAO treasury best practices:
 ## Appendix A: Fee Flow Diagram
 
 ```
-User Payment ($100)
+Product B — matched job (job card + escrow + trust-tier + SLA + dispute)
+Gross settlement ($100) — locked in ERC-8183 escrow
         │
         ▼
-┌───────────────────┐
-│   ERC-8183 Escrow │
-└───────────────────┘
+┌──────────────────────────────────────────────┐
+│  Platform take T = 10% of gross     ($10.00)  │
+│  Builder keeps gross − T            ($90.00)  │
+└──────────────────────────────────────────────┘
         │
-        ▼
-┌─────────────────────────────────────────┐
-│           98% Released to Builder      │
-│                  ($98)                  │
-└─────────────────────────────────────────┘
-        │
-        ▼
-┌─────────────────────────────────────────┐
-│         Protocol Fee: 2% ($2)           │
-└─────────────────────────────────────────┘
-        │
-        ├──► 50% → Operations ($1.00)
-        ├──► 30% → Founders ($0.60)
-        └──► 20% → Ecosystem ($0.40)
+        └──► T splits 50/30/20
+             ├── 50% → Operations
+             ├── 30% → Founders
+             └── 20% → Ecosystem
 ```
+
+```
+Product A — rail settlement (raw x402 / MCP-402 / direct transfer)
+Gross settlement ($100)
+        │
+        ▼
+┌──────────────────────────────────────────────────────┐
+│  Platform fee F = max($100 × decayed_bps, rail_floor) │
+│    decayed_bps in {50, 25, 15, 10}   ($0.50 at launch)│
+└──────────────────────────────────────────────────────┘
+        │
+        ├──► 50% → Operations
+        ├──► 30% → Founders
+        └──► 20% → Ecosystem
+```
+
+> The 50/30/20 split applies to the **platform's take**, whatever the product is —
+> there is exactly **one split rule** (ADR-007 §2.0). The retired 80/10/10-of-net
+> matrix is superseded: it implied a second ~20% deduction on the builder, which
+> contradicts both the ADR-005 rail rate and the matched-job 90/10 take.
 
 ---
 
@@ -437,25 +513,28 @@ User Payment ($100)
 
 ### 5.1 Current Blockers
 
-The 5-stream revenue model is **theoretical** until these P0 gaps close:
+> ⚠️ **SUPERSEDED (ADR-007).** The "5-stream" framing is retired — the four
+> non-take streams are not revenue (no collection path). What remains true: the
+> **protocol take is the only collected stream**, and it is now implemented in
+> code (two-product model). Remaining blockers are deployment (keys), not design.
 
-| Stream | Status | Blocker | Revenue at Risk |
-|--------|:------:|---------|:---------------:|
-| Protocol fee (2%) | ⛔ Blocked | CON-1427 not implemented (#488) | 50% of revenue |
-| Premium surcharge (+0.5%) | ⛔ Blocked | No enclave attestation (#240-#242) | 15% of revenue |
-| Institutional (negotiated) | ⛔ Blocked | No TEE+ZK proof chain (#198, #202) | 10% of revenue |
-| Community pools (1%) | ✅ Ready | Fedimint adapter wired | 5% of revenue |
-| Staking yield (3-5% APY) | ✅ Ready | Babylon adapter wired | 5% of revenue |
+| Stream | Status | Notes |
+|--------|:------:|-------|
+| Protocol take (two-product) | 🟡 Implemented | Code lands the model; deployment pending keys (#360/#364) |
+| Premium surcharge (+0.5%) | ⛔ Retired | No collection path (#364/#366) |
+| Institutional (negotiated) | ⛔ Retired | No collection path (#364/#366) |
+| Community pools (1%) | ⛔ Retired | No collection path (#364/#366) |
+| Staking yield (3-5% APY) | ⛔ Retired | No collection path (#364/#366) |
 
-> **Current realizable revenue:** ~$1,500/mo (Fedimint + Babylon only) vs. **target** $21,100/mo at launch.
-> **Revenue gap:** 93% of projected revenue is blocked on 3 P0 issues.
+> **Current realizable revenue:** $0 until TREASURY-VAULT is deployed and the SAB
+> multisigs provisioned (#360/#364). The code path is complete and fail-closed.
 
 ### 5.2 Degraded Revenue Scenarios
 
 | Scenario | What Works | Monthly Revenue | vs. Target |
 |----------|-----------|----------------:|:----------:|
 | **Expedient-only** (current) | Fedimint pools + Babylon staking | $1,500 | 7% |
-| **+CON-1427** (fee collection live) | Expedient rails at 2% | $15,000 | 71% |
+| **+CON-1427** (fee collection live) | Expedient rails at ADR-005 rate | $15,000 | 71% |
 | **+Attestation P0** (Managed tier) | All rails at tiered rates | $20,600 | 98% |
 | **Full 5-stream** (all P0 closed) | Institutional + premiums | $21,100 | 100% |
 
