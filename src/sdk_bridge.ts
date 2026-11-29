@@ -14,6 +14,7 @@ import type {
 import { ClientInstallerEngine } from "./client_onboarding.js";
 import { AgentRegistry, type AgentCard, type AgentRegistryEntry, type AgentReputationRecord } from "./agent_registry.js";
 import { Mcp402Facade, type McpToolCall, type Mcp402PaymentGateResult } from "./mcp_402.js";
+import { MppBridge, type MppBridgeResult, type MppChallenge, type MppChargeContext, type MppCredential } from "./mpp_bridge.js";
 import { MultiDimensionalScoringEngine } from "./multi_dimensional_scoring.js";
 import { UniversalVerificationAdapter } from "./verification.js";
 import type {
@@ -37,10 +38,10 @@ import type { RealtimeYieldSplitValidation } from "./bos_yield_splitter.js";
  *   - SLA Engine (autonomous SLA evaluation, gap card bounties & auto-resolution, multi-cloud SLA health)
  *   - Monitoring Watcher (sBTC, Fedimint, Babylon, Treasury, and Multi-cloud telemetry watcher)
  *   - TrustTier Middleware (HTTP/MCP request verification & routing pipeline)
- *   - BOS Yield Splitter (80/10/10 yield matrix, real-time yield validation, fee decay, founder vesting, inference policy)
+ *   - BOS Yield Splitter (two-product take, 50/30/20 split of the take, real-time yield validation, founder vesting, inference policy)
  *   - Market-Agnostic Router (Zero-custody validation, BYO DeFi protocol adapter resolution)
  *   - Job Card Escrow Engine (ERC-8183 programmable escrow creation, output submission)
- *   - Fee Calculator (2% protocol fee with tier/rail breakdown)
+ *   - Fee Calculator (ADR-005 dynamic fee with tier/rail breakdown)
  *   - x402 Escrow Gateway (Multi-rail HTTP 402 payment demands)
  *   - Client Installer Engine (Client onboarding, system setup, domain routing firewall)
  *   - Multi-Dimensional Scoring Engine (WPS and network valuation impact using live x402 volume and escrow state)
@@ -153,6 +154,20 @@ import {
   type X402TrustProofArtifact,
   type X402AttestationVerificationResult,
 } from "./x402_facade.js";
+import {
+  buildProtocolFeeSettlement,
+  planTreasuryUtilisation,
+  type FeeSettlementConfig,
+  type FeeSettlementInput,
+  type ProtocolFeeSettlementPlan,
+  type TreasuryUtilisationPlan,
+  type VaultSweepPlan,
+} from "./protocol_fee_settlement.js";
+import {
+  buildRevenueShareAssignment,
+  type RevenueShareAssignment,
+  type AssignmentResult,
+} from "./revenue_share_assignment.js";
 
 export class ConxianMarketSDK {
   readonly gateway: GatewayClient;
@@ -167,6 +182,7 @@ export class ConxianMarketSDK {
   readonly x402EscrowGateway: X402EscrowGateway;
   readonly agentRegistry: AgentRegistry;
   readonly mcp402Facade: Mcp402Facade;
+  readonly mppBridge: MppBridge;
   readonly multiDimensionalScoring: MultiDimensionalScoringEngine;
   readonly universalVerificationAdapter: UniversalVerificationAdapter;
   readonly flags: FeatureFlags;
@@ -192,6 +208,7 @@ export class ConxianMarketSDK {
     this.x402EscrowGateway = new X402EscrowGateway(this.jobCardEscrowEngine);
     this.agentRegistry = new AgentRegistry();
     this.mcp402Facade = new Mcp402Facade();
+    this.mppBridge = new MppBridge();
     this.multiDimensionalScoring = new MultiDimensionalScoringEngine();
     this.universalVerificationAdapter = new UniversalVerificationAdapter(this.verifier);
   }
@@ -386,19 +403,71 @@ export class ConxianMarketSDK {
 
   // ── Capability 9: BOS Yield Splitter & Treasury Multi-Sig Timelock ──
 
-  calculateYieldSplit(grossAmountSat: bigint): YieldSplit {
-    return BosYieldSplitter.calculateYieldSplit(grossAmountSat);
+  calculateYieldSplit(
+    grossAmountSat: bigint,
+    options?: Parameters<typeof BosYieldSplitter.calculateYieldSplit>[1],
+  ): YieldSplit {
+    return BosYieldSplitter.calculateYieldSplit(grossAmountSat, options);
   }
 
-  distributeProtocolFee(
-    grossAmountSat: bigint,
-    monthsElapsed: number
-  ): ProtocolFeeDistribution {
-    return BosYieldSplitter.distributeProtocolFee(grossAmountSat, monthsElapsed);
+  /**
+   * Distribute a protocol fee 50% Ops / 30% Founders / 20% Ecosystem.
+   *
+   * `feeSat` is the fee produced by the canonical dynamic model
+   * (`calculateDynamicFee`, ADR-004/ADR-005) — this method only splits it, it
+   * does not compute a rate. Use `calculateDynamicFee`/`calculateFee` for the
+   * amount.
+   */
+  distributeProtocolFee(feeSat: bigint): ProtocolFeeDistribution {
+    const operationsTreasurySat = (feeSat * 50n) / 100n;
+    const founderCompensationSat = (feeSat * 30n) / 100n;
+    const ecosystemGrowthSat = feeSat - operationsTreasurySat - founderCompensationSat;
+    return {
+      feeSat,
+      operationsTreasurySat,
+      founderCompensationSat,
+      ecosystemGrowthSat,
+    };
   }
 
   evaluateFounderVesting(input: FounderVestingInput): FounderVestingResult {
     return BosYieldSplitter.evaluateFounderVesting(input);
+  }
+
+  /**
+   * Build the complete recipient instruction set for a released settlement:
+   * builder payout, TREASURY-VAULT intake, ecosystem payout, and the vault's
+   * 50/30/20 sweep. Fails closed while any role principal is unconfigured.
+   */
+  planProtocolFeeSettlement(
+    input: FeeSettlementInput,
+    config: FeeSettlementConfig
+  ): ProtocolFeeSettlementPlan {
+    return buildProtocolFeeSettlement(input, config);
+  }
+
+  /**
+   * Map a vault sweep to the documented treasury purposes and target asset mix.
+   * Descriptive only: it grants no spend authority.
+   */
+  planTreasuryUtilisation(sweep: VaultSweepPlan): TreasuryUtilisationPlan {
+    return planTreasuryUtilisation(sweep);
+  }
+
+  /**
+   * Apply capped revenue-share assignments to a vault sweep's OPERATIONS bucket.
+   * Non-dilutive financing: a lender takes a slice of the Ops bucket until a
+   * repayment cap, then 100% reverts. FOUNDERS/ECOSYSTEM are ring-fenced.
+   * Off by default — pass no assignments and the bucket is untouched.
+   */
+  applyRevenueShareAssignment(
+    sweep: VaultSweepPlan,
+    assignments?: RevenueShareAssignment[]
+  ): AssignmentResult {
+    return buildRevenueShareAssignment({
+      operationsSat: sweep.operationsSat,
+      assignments,
+    });
   }
 
   verifyInferencePolicy(input: InferencePolicyInput): InferencePolicyResult {
@@ -675,6 +744,15 @@ export class ConxianMarketSDK {
     return this.mcp402Facade.authorize(call, receipt);
   }
 
+  /** Authorize an MPP (Machine Payments Protocol) Credential against the escrow gate (#371). */
+  authorizeMppCredential(
+    challenge: MppChallenge,
+    credential: MppCredential,
+    ctx: MppChargeContext
+  ): MppBridgeResult {
+    return this.mppBridge.authorize(challenge, credential, ctx);
+  }
+
   // ── Capability 15: Multi-Dimensional Scoring Engine (x402 & ERC-8183) ──
 
   calculateMultiDimensionalScore(metrics: AgentPerformanceMetrics): MultiDimensionalScoreResult {
@@ -696,9 +774,13 @@ export class ConxianMarketSDK {
     return this.slaEngine.evaluateMultiCloudSlaHealth(scorecard, baseSla);
   }
 
-  validateYieldSplitRealtime(grossAmountSat: bigint, telemetryInput: MultiCloudTelemetryInput): RealtimeYieldSplitValidation {
+  validateYieldSplitRealtime(
+    grossAmountSat: bigint,
+    telemetryInput: MultiCloudTelemetryInput,
+    options?: Omit<Parameters<typeof BosYieldSplitter.validateYieldSplitRealtime>[0], "grossAmountSat" | "telemetry">,
+  ): RealtimeYieldSplitValidation {
     const scorecard = this.aggregateMultiCloudTelemetry(telemetryInput);
-    return this.bosYieldSplitter.validateYieldSplitRealtime({ grossAmountSat, telemetry: scorecard });
+    return this.bosYieldSplitter.validateYieldSplitRealtime({ grossAmountSat, telemetry: scorecard, ...options });
   }
 
   // ── Capability 17: Universal Verification Adapter & BitVM3 Fraud Proofs ──
@@ -807,6 +889,7 @@ evaluateSlaPolicyAndExemptions(
       clientInstallerEnabled: true,
       agentRegistryEnabled: true,
       mcp402FacadeEnabled: true,
+      mppBridgeEnabled: true,
       multiDimensionalScoringEnabled: true,
       multiCloudTelemetryEnabled: true,
       universalVerificationEnabled: true,

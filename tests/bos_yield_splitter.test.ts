@@ -1,44 +1,59 @@
 import { describe, expect, it } from "vitest";
 import { BosYieldSplitter } from "../src/bos_yield_splitter";
+import { SettlementRail, TrustTier } from "../src/core_types";
 
 describe("BosYieldSplitter", () => {
-  it("calculates accurate 80/10/10 yield split for AI labor transactions", () => {
+  it("calculates the take split for a matched job (10% take, builder keeps 90%)", () => {
     const grossSat = 1_000_000n; // 1M sats
+    // No product/signals given => fail-closed to the matched-job rate.
     const split = BosYieldSplitter.calculateYieldSplit(grossSat);
 
     expect(split.grossAmountSat).toBe(1_000_000n);
-    expect(split.builderSat).toBe(800_000n);               // 80%
-    expect(split.platformTreasurySat).toBe(100_000n);      // 10%
-    expect(split.ecosystemStakeholdersSat).toBe(100_000n); // 10%
-    expect(split.builderSat + split.platformTreasurySat + split.ecosystemStakeholdersSat).toBe(grossSat);
+    expect(split.product).toBe("matched_job");
+    expect(split.builderSat).toBe(900_000n);  // 90%
+    expect(split.takeSat).toBe(100_000n);     // 10%
+    expect(split.operationsSat).toBe(50_000n); // 50% of the take
+    expect(split.foundersSat).toBe(30_000n);   // 30% of the take
+    expect(split.ecosystemSat).toBe(20_000n);  // 20% of the take
+    expect(split.operationsSat + split.foundersSat + split.ecosystemSat).toBe(split.takeSat);
+    expect(split.builderSat + split.takeSat).toBe(grossSat);
   });
 
-  it("applies fee decay schedule based on launch duration", () => {
-    // Phase 1: 0-12 months -> 2.0% (200 bps)
-    const p1 = BosYieldSplitter.getEffectiveFeeRateBps(6);
-    expect(p1.phase).toBe("Launch Stabilization");
-    expect(p1.rateBps).toBe(200);
-
-    // Phase 2: 12-36 months -> 1.5% (150 bps)
-    const p2 = BosYieldSplitter.getEffectiveFeeRateBps(24);
-    expect(p2.phase).toBe("Growth Phase");
-    expect(p2.rateBps).toBe(150);
-
-    // Phase 3: 36+ months -> 1.0% (100 bps)
-    const p3 = BosYieldSplitter.getEffectiveFeeRateBps(48);
-    expect(p3.phase).toBe("Mature Ecosystem");
-    expect(p3.rateBps).toBe(100);
+  it("prices a raw rail call with the ADR-005 dynamic fee", () => {
+    const grossSat = 1_000_000n;
+    const split = BosYieldSplitter.calculateYieldSplit(grossSat, {
+      product: "rail",
+      tier: TrustTier.Expedient,
+      rail: SettlementRail.Lightning,
+    });
+    expect(split.product).toBe("rail");
+    // 50 bps of 1,000,000 = 5,000 sat (above the Lightning floor).
+    expect(split.takeSat).toBe(5_000n);
+    expect(split.builderSat).toBe(995_000n);
+    expect(split.operationsSat).toBe(2_500n);
+    expect(split.foundersSat).toBe(1_500n);
+    expect(split.ecosystemSat).toBe(1_000n);
   });
 
-  it("distributes protocol fee 50% Ops / 30% Founders / 20% Ecosystem", () => {
+  it("has no second fee regime — the protocol fee lives only in fee_calculator (ADR-005)", () => {
+    // The former static 2.0/1.5/1.0% decay was removed: there must be no
+    // rate-computing surface left on the BOS splitter.
+    const surface = BosYieldSplitter as unknown as Record<string, unknown>;
+    expect(surface.getEffectiveFeeRateBps).toBeUndefined();
+    expect(surface.distributeProtocolFee).toBeUndefined();
+  });
+
+  it("applies the ADR-007 matched-job take: 90/10, then 50/30/20 on the take", () => {
     const grossSat = 10_000_000n; // 10M sats
-    const feeDist = BosYieldSplitter.distributeProtocolFee(grossSat, 6); // 200 bps = 200,000 sats fee
+    const split = BosYieldSplitter.calculateYieldSplit(grossSat);
 
-    expect(feeDist.feeSat).toBe(200_000n);
-    expect(feeDist.operationsTreasurySat).toBe(100_000n); // 50%
-    expect(feeDist.founderCompensationSat).toBe(60_000n);  // 30%
-    expect(feeDist.ecosystemGrowthSat).toBe(40_000n);      // 20%
-    expect(feeDist.operationsTreasurySat + feeDist.founderCompensationSat + feeDist.ecosystemGrowthSat).toBe(feeDist.feeSat);
+    expect(split.builderSat).toBe(9_000_000n);        // builder keeps 90%
+    expect(split.takeSat).toBe(1_000_000n);           // platform take 10%
+    expect(split.operationsSat).toBe(500_000n);       // 50% of take
+    expect(split.foundersSat).toBe(300_000n);         // 30% of take
+    expect(split.ecosystemSat).toBe(200_000n);        // 20% of take
+    expect(split.builderSat + split.takeSat).toBe(grossSat);
+    expect(split.operationsSat + split.foundersSat + split.ecosystemSat).toBe(split.takeSat);
   });
 
   it("evaluates founder vesting, performance caps, and emergency limits", () => {
