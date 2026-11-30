@@ -207,6 +207,15 @@ describe("ConxianMarketSDK Bridge - Market-Agnostic Router & Job Card Escrow Int
     const adapter = sdk.resolveDefiAdapter(SettlementRail.Sbtc);
     expect(adapter.protocolName).toContain("ALEX");
 
+    const verifiedAdapter = await sdk.resolveDefiAdapterVerified(
+      SettlementRail.Sbtc,
+      undefined,
+      undefined,
+      { stacksApiBaseUrl: "http://api.example.test" },
+    );
+    expect(verifiedAdapter.resolution).toBe("declared");
+    expect(verifiedAdapter.unresolvedReason).toContain("HTTPS");
+
     const advisory = sdk.getDeprecationAdvisory();
     expect(advisory.targetRepo).toBe("Conxian/Conxian");
     expect(advisory.status).toBe("DEPRECATED_RECOMMENDED_ARCHIVE");
