@@ -130,6 +130,7 @@ See [CLI and protocol conformance](docs/CLI_CAPABILITY_PROTOCOL_CONFORMANCE_2026
 - [docs/GOVERNANCE.md](docs/GOVERNANCE.md) - Governance standards & zero-custody mandate
 - [ROADMAP.md](ROADMAP.md) - Multi-session roadmap & execution tracking
 - [docs/IMPLEMENTATION_TRACKER.md](docs/IMPLEMENTATION_TRACKER.md) - Live implementation tracker
+- [docs/RELEASE.md](docs/RELEASE.md) - Release, publication, and rollback process
 
 ---
 *Intelligence is a Utility. Sovereignty is a Right.*

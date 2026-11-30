@@ -17,6 +17,7 @@ jobs:
   publish:
     name: Publish @conxian/market-sdk
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
     steps:
