@@ -127,6 +127,7 @@ import {
   MarketAgnosticRouter,
   type DeprecationAdvisory,
   type DeprecationNotice,
+  type DefiAdapterProbeConfig,
   type DefiProtocolAdapter,
   type DirectContractCallRequest,
   type DirectContractRouteResult,
@@ -506,6 +507,20 @@ export class ConxianMarketSDK {
     return MarketAgnosticRouter.resolveDefiAdapter(rail, preferredProtocol, options);
   }
 
+  async resolveDefiAdapterVerified(
+    rail: SettlementRail,
+    preferredProtocol?: string,
+    options?: RouterOptions,
+    probeConfig?: DefiAdapterProbeConfig
+  ): Promise<DefiProtocolAdapter> {
+    return MarketAgnosticRouter.resolveDefiAdapterVerified(
+      rail,
+      preferredProtocol,
+      options,
+      probeConfig
+    );
+  }
+
   routeM2mSettlement(
     fromAgentDid: string,
     toAgentDid: string,
@@ -524,10 +539,37 @@ export class ConxianMarketSDK {
     );
   }
 
+  async routeM2mSettlementVerified(
+    fromAgentDid: string,
+    toAgentDid: string,
+    amountSat: bigint,
+    rail: SettlementRail,
+    preferredProtocol?: string,
+    options?: RouterOptions,
+    probeConfig?: DefiAdapterProbeConfig
+  ): Promise<M2mRouteResult> {
+    return MarketAgnosticRouter.routeM2mSettlementVerified(
+      fromAgentDid,
+      toAgentDid,
+      amountSat,
+      rail,
+      preferredProtocol,
+      options,
+      probeConfig
+    );
+  }
+
   routeDirectContractCall(
     request: DirectContractCallRequest
   ): DirectContractRouteResult {
     return MarketAgnosticRouter.routeDirectContractCall(request);
+  }
+
+  async routeDirectContractCallVerified(
+    request: DirectContractCallRequest,
+    probeConfig?: DefiAdapterProbeConfig
+  ): Promise<DirectContractRouteResult> {
+    return MarketAgnosticRouter.routeDirectContractCallVerified(request, probeConfig);
   }
 
   emitDeprecationNotice(

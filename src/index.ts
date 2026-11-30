@@ -122,10 +122,11 @@ export type {
   ProductTakeInput,
   PlatformTakeSplit,
 } from "./fee_product.js";
-export { MarketAgnosticRouter } from "./market_agnostic_router.js";
+export { ALEX_MAINNET_VAULT, MarketAgnosticRouter } from "./market_agnostic_router.js";
 export type {
   NonCustodialSettlementRequest,
   ZeroCustodyValidationResult,
+  DefiAdapterProbeConfig,
   DefiProtocolAdapter,
   M2mRouteResult,
   DeprecationAdvisory,
