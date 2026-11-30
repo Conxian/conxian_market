@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeAll, afterAll } from "vitest";
+import { createServer, type Server } from "node:http";
 import { DEFAULT_FEATURE_FLAGS, SettlementRail, TrustTier } from "../src/core_types";
 import { GatewayClient } from "../src/gateway_client";
 import { RAIL_CAPABILITIES, SettlementOrchestrator } from "../src/settlement";
@@ -13,6 +14,30 @@ describe("settlement", () => {
   });
 
   describe("SettlementOrchestrator", () => {
+    let server: Server;
+    let baseUrl: string;
+    const flagsOn = { ...DEFAULT_FEATURE_FLAGS, attestationAvailable: true };
+
+    beforeAll(async () => {
+      server = createServer((req, res) => {
+        if (req.method === "POST" && req.url === "/v1/attestation/verify") {
+          res.setHeader("Content-Type", "application/json");
+          res.end(JSON.stringify({ valid: true, tier: TrustTier.Strict }));
+          return;
+        }
+        res.statusCode = 404;
+        res.end("not found");
+      });
+      await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+      const addr = server.address();
+      if (!addr || typeof addr === "string") throw new Error("no server port");
+      baseUrl = `http://127.0.0.1:${addr.port}`;
+    });
+
+    afterAll(async () => {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    });
+
     it("isRailAvailable checks tier permissions correctly", () => {
       const orchestrator = new SettlementOrchestrator(
         {} as GatewayClient,
@@ -24,25 +49,49 @@ describe("settlement", () => {
       expect(orchestrator.isRailAvailable(TrustTier.Managed, SettlementRail.Statechain)).toBe(false);
     });
 
-    it("verifyNonCustodialSettlementProof handles attestation validation", async () => {
-      const mockVerifier = {
-        verifyAttestation: vi.fn().mockResolvedValue({
-          valid: true,
-          tier: TrustTier.Managed,
-        }),
-      } as unknown as GatewayVerifier;
-
-      const orchestrator = new SettlementOrchestrator({} as GatewayClient, mockVerifier);
+    it("verifies a TEE+ZK proof through the real GatewayVerifier over HTTP", async () => {
+      const gateway = new GatewayClient({ baseUrl });
+      const verifier = new GatewayVerifier(gateway, flagsOn);
+      const orchestrator = new SettlementOrchestrator(gateway, verifier, flagsOn);
 
       const res = await orchestrator.verifyNonCustodialSettlementProof("settle-proof-1", {
         tee_proof: "0xtee_proof_bytes",
+        zk_proof: "0xzk_proof_bytes",
       });
 
       expect(res.settlementId).toBe("settle-proof-1");
       expect(res.verified).toBe(true);
-      expect(res.proofType).toBe("TEE");
+      expect(res.proofType).toBe("ZK");
       expect(res.isZeroCustodyConfirmed).toBe(true);
     });
+
+    it("rejects a bare tee_proof (the old mock masked this)", async () => {
+      const gateway = new GatewayClient({ baseUrl });
+      const verifier = new GatewayVerifier(gateway, flagsOn);
+      const orchestrator = new SettlementOrchestrator(gateway, verifier, flagsOn);
+
+      // detectTier requires BOTH tee_proof and zk_proof for Strict -> ObserverOnly -> not verified.
+      const res = await orchestrator.verifyNonCustodialSettlementProof("settle-proof-2", {
+        tee_proof: "0xtee_proof_bytes",
+      });
+
+      expect(res.verified).toBe(false);
+      expect(res.proofType).toBe("TEE");
+    });
+
+    it("honors the attestationAvailable gate (default off -> not verified)", async () => {
+      const gateway = new GatewayClient({ baseUrl });
+      const verifier = new GatewayVerifier(gateway, DEFAULT_FEATURE_FLAGS);
+      const orchestrator = new SettlementOrchestrator(gateway, verifier, DEFAULT_FEATURE_FLAGS);
+
+      const res = await orchestrator.verifyNonCustodialSettlementProof("settle-proof-3", {
+        tee_proof: "0xtee_proof_bytes",
+        zk_proof: "0xzk_proof_bytes",
+      });
+
+      expect(res.verified).toBe(false);
+    });
+
 
     it("execute handles rail unavailable error", async () => {
       const orchestrator = new SettlementOrchestrator(
