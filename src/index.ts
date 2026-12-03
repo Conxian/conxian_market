@@ -229,6 +229,23 @@ export {
   TIER_HYSTERESIS_BPS,
   calculateDynamicFee,
 } from "./fee_calculator.js";
+export {
+  PAYSTACK_ZA,
+  OPS_BUCKET_BPS,
+  paystackFeeZar,
+  paystackFeeBps,
+  paystackGrossUpZar,
+  fullyLoadedCogs,
+  fullyLoadedFloorZar,
+  opsBucketMargin,
+  crossoverTicketZar,
+} from "./payment_costs.js";
+export type {
+  PaymentChannel,
+  OperatingCostInputs,
+  CogsBreakdown,
+  OpsBucketMargin,
+} from "./payment_costs.js";
 export type {
   DynamicSettlementEvent,
   DynamicFeeBreakdownByRail,
