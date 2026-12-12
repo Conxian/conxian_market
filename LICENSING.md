@@ -5,7 +5,7 @@
 | Surface | Licence | Contents |
 |---|---|---|
 | **Client SDK** | **MIT** | `index.ts`, `core_types.ts`, `wire_contract.ts`, `gateway_client.ts`, `settlement.ts`, `verification.ts`, `sla_engine.ts`, `trust_tier_middleware.ts`, `x402_*`, `entitlement_resolver.ts`, `replay_guard.ts`, `mcp_402.ts`, `provider_discovery.ts`, `client_onboarding.ts`, `market_agnostic_router.ts`, `multi_dimensional_scoring.ts`, `roundhouse_client.ts`, `lightning_payment.ts`, `monitoring_watcher.ts`, `decentralized_systems.ts`, `agent_registry.ts`, `sdk_bridge.ts` |
-| **Revenue moat** | **AGPL-3.0-or-later** | `job_card_escrow.ts` (escrow orchestration), `bos_yield_splitter.ts` (protocol-fee split), `treasury_report.ts` (fee distribution) |
+| **Revenue moat** | **AGPL-3.0-or-later** | `job_card_escrow.ts` (escrow orchestration), `bos_yield_splitter.ts` (protocol-fee split), `treasury_report.ts` (fee distribution), `fee_product.ts` (fee product model), `mpp_bridge.ts` (M2M payment bridge), `protocol_fee_settlement.ts` (protocol-fee settlement) |
 
 The moat files carry an explicit `SPDX-License-Identifier: AGPL-3.0-or-later`
 header. The full AGPL text is in `LICENSE-AGPL`; the MIT text is in `LICENSE`.
