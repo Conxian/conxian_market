@@ -43,6 +43,13 @@ The split is applied to the **platform's take**, whatever the product is — the
 | Liquid Staking | 20% | Yield generation |
 | Native Token | 10% | Governance alignment |
 
+> **Liquidity boundary (2026-12-13).** The "Liquid Staking" line is a treasury
+> allocation target, not a community liquidity programme. Conxian does not
+> operate a yield product or a community pool. Any staking/yield is routed to a
+> licensed partner (`conxian-business#2246`); settlement liquidity is procured as
+> a non-custodial channel lease or licensed partner (`conxian-business#2681`,
+> ADR-010). No community bond, pool, fee-share, or transferable receipt.
+
 ### 4.2 Controls
 - **Multisig:** 3-of-5 SAFE multisig for treasury operations
 - **Timelock:** 48-hour delay for transactions >$50,000
@@ -54,7 +61,7 @@ Governance prioritizes these settlement rails:
 1. **ALEX (Stacks/Bitcoin):** Primary launchpad and sBTC settlement
 2. **ERC-8183 Escrow:** Programmable settlement for EVM chains
 3. **Fedimint/Citrea:** Bitcoin L2 industrial adapters
-4. **Uniswap/ALEX:** Liquidity pooling for stable settlement
+4. **Liquidity:** non-custodial channel lease (Lightning Pool / Amboss Magma) or a licensed partner; no community pool (`conxian-business#2681`, ADR-010).
 
 ## 6. Discarding the Stubs & Proprietary Debt
 Governance will actively vote to **Discard** any proprietary DeFi development (conxian/conxian) in favor of external rail adapters. We prioritize **Functional Depth** in orchestration and settlement security over architectural breadth.
