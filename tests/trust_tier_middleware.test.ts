@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TrustTier, SettlementRail, DEFAULT_FEATURE_FLAGS } from "../src/core_types";
-import { TrustTierMiddleware } from "../src/trust_tier_middleware";
+import { TrustTierMiddleware } from "../packages/market-settlement/src/trust_tier_middleware";
 
 describe("TrustTierMiddleware", () => {
   const middleware = new TrustTierMiddleware(DEFAULT_FEATURE_FLAGS);

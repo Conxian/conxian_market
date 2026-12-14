@@ -21,10 +21,10 @@ import {
   type JobCard,
   type AttestationCertificate,
   type SlaTemplate,
-} from "./core_types.js";
-import { SlaEngine, type SlaEvaluationResult } from "./sla_engine.js";
+} from "../../../src/core_types.js";
+import { SlaEngine, type SlaEvaluationResult } from "../../../src/sla_engine.js";
 import { BosYieldSplitter, type YieldSplit } from "./bos_yield_splitter.js";
-import type { FeeProduct } from "./fee_product.js";
+import type { FeeProduct } from "../../../src/fee_product.js";
 import {
   buildProtocolFeeSettlement,
   type FeeSettlementConfig,
@@ -34,7 +34,7 @@ import {
   MarketAgnosticRouter,
   type M2mRouteResult,
   type NonCustodialSettlementRequest,
-} from "./market_agnostic_router.js";
+} from "../../../src/market_agnostic_router.js";
 
 /** Fail-closed default: no principal configured, so the plan is not settleable. */
 const UNCONFIGURED_SETTLEMENT: FeeSettlementConfig = {
