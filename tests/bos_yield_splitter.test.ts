@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BosYieldSplitter } from "../src/bos_yield_splitter";
+import { BosYieldSplitter } from "../packages/market-settlement/src/bos_yield_splitter";
 import { SettlementRail, TrustTier } from "../src/core_types";
 
 describe("BosYieldSplitter", () => {

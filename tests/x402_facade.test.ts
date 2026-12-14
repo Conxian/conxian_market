@@ -9,7 +9,7 @@ import {
   X402EscrowGateway,
 } from "../src/x402_facade";
 import { SettlementRail, TrustTier } from "../src/core_types";
-import { JobCardEscrowEngine, EscrowState } from "../src/job_card_escrow";
+import { JobCardEscrowEngine, EscrowState } from "../packages/market-settlement/src/job_card_escrow";
 import { GatewayVerifier } from "../src/verification";
 import { GatewayClient } from "../src/gateway_client";
 import { SlaEngine } from "../src/sla_engine";

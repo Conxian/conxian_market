@@ -25,7 +25,7 @@ import type {
   MultiDimensionalScoreResult,
   NetworkValuationEvaluation,
 } from "./core_types.js";
-import type { RealtimeYieldSplitValidation } from "./bos_yield_splitter.js";
+import type { RealtimeYieldSplitValidation } from "../packages/market-settlement/src/bos_yield_splitter.js";
 
 /**
  * Conxian Market SDK Bridge — Unified Client Interface for Marketplace Services.
@@ -113,7 +113,7 @@ import {
   type TierUpgradeResult,
   type TierDowngradeRequest,
   type TierDowngradeResult,
-} from "./trust_tier_middleware.js";
+} from "../packages/market-settlement/src/trust_tier_middleware.js";
 import {
   BosYieldSplitter,
   type FounderVestingInput,
@@ -122,7 +122,7 @@ import {
   type InferencePolicyResult,
   type ProtocolFeeDistribution,
   type YieldSplit,
-} from "./bos_yield_splitter.js";
+} from "../packages/market-settlement/src/bos_yield_splitter.js";
 import {
   MarketAgnosticRouter,
   type DeprecationAdvisory,
@@ -144,7 +144,7 @@ import {
   type EscrowReleaseResult,
   type EscrowReconciliationResult,
   type JobOutputSubmission,
-} from "./job_card_escrow.js";
+} from "../packages/market-settlement/src/job_card_escrow.js";
 import {
   jobCardToDemand,
   jobCardToMultiRailDemands,
@@ -163,7 +163,7 @@ import {
   type ProtocolFeeSettlementPlan,
   type TreasuryUtilisationPlan,
   type VaultSweepPlan,
-} from "./protocol_fee_settlement.js";
+} from "../packages/market-settlement/src/protocol_fee_settlement.js";
 import {
   buildRevenueShareAssignment,
   type RevenueShareAssignment,

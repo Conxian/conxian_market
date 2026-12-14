@@ -9,7 +9,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ConxianMarketSDK } from "../src/sdk_bridge";
 import { SettlementRail, TrustTier } from "../src/core_types";
-import { EscrowState } from "../src/job_card_escrow";
+import { EscrowState } from "../packages/market-settlement/src/job_card_escrow";
 
 describe("Indie Agent Quickstart (x402 + ERC-8183)", () => {
   it("runs the local quickstart flow against a controlled verifier fixture", async () => {

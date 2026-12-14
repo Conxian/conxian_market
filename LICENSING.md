@@ -26,3 +26,9 @@ moat module as a network service must offer the corresponding source (AGPL-3.0
 ## Related
 
 `ADR-004` (dynamic fee floor), `ADR-009` (unified pricing), `conxian-business#1790`.
+
+## Package boundary (MIT SDK vs AGPL settlement) — #278
+
+- `@conxian/market-sdk` (this package) is **MIT** — client SDK, schemas, wire contracts; donatable.
+- `packages/market-settlement` (`@conxian/market-settlement`) is **AGPL-3.0-or-later** — fee enforcement, escrow orchestration, protocol-fee accumulation and TrustTier gating (`job_card_escrow`, `protocol_fee_settlement`, `trust_tier_middleware`, `bos_yield_splitter`).
+- The SDK imports those modules from `packages/market-settlement`; a fork of the SDK alone therefore cannot strip fee enforcement. `fee_calculator` stays pure math in the MIT SDK (not the moat).
