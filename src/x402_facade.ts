@@ -13,9 +13,9 @@
 import { createHash } from "node:crypto";
 import type { AttestationCertificate, JobCard, SettlementRail, TrustTier } from "./core_types.js";
 import { SettlementRail as Rail, TrustTier as Tier } from "./core_types.js";
-import type { EscrowCreationParams, EscrowRecord } from "./job_card_escrow.js";
-import { JobCardEscrowEngine } from "./job_card_escrow.js";
-import { BosYieldSplitter } from "./bos_yield_splitter.js";
+import type { EscrowCreationParams, EscrowRecord } from "../packages/market-settlement/src/job_card_escrow.js";
+import { JobCardEscrowEngine } from "../packages/market-settlement/src/job_card_escrow.js";
+import { BosYieldSplitter } from "../packages/market-settlement/src/bos_yield_splitter.js";
 import { GatewayVerifier } from "./verification.js";
 
 export const X402_SCHEME = "x402" as const;

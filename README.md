@@ -134,3 +134,7 @@ See [CLI and protocol conformance](docs/CLI_CAPABILITY_PROTOCOL_CONFORMANCE_2026
 
 ---
 *Intelligence is a Utility. Sovereignty is a Right.*
+
+## Licensing boundary
+
+The permissive `@conxian/market-sdk` (MIT) depends on the `@conxian/market-settlement` package (**AGPL-3.0-or-later**), which owns fee enforcement, escrow orchestration, protocol-fee accumulation and TrustTier gating. Forking the SDK alone cannot remove fee enforcement. See `LICENSING.md`.

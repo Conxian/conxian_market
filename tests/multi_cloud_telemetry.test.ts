@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MonitoringWatcher } from "../src/monitoring_watcher.js";
 import { SlaEngine } from "../src/sla_engine.js";
-import { BosYieldSplitter } from "../src/bos_yield_splitter.js";
+import { BosYieldSplitter } from "../packages/market-settlement/src/bos_yield_splitter.js";
 import type { MultiCloudTelemetryInput } from "../src/core_types.js";
 
 describe("Multi-Cloud Telemetry & Yield Validation", () => {

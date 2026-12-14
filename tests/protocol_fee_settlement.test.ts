@@ -3,7 +3,7 @@ import {
   buildProtocolFeeSettlement,
   planTreasuryUtilisation,
   type FeeSettlementConfig,
-} from "../src/protocol_fee_settlement.js";
+} from "../packages/market-settlement/src/protocol_fee_settlement.js";
 import { SettlementRail, TrustTier } from "../src/core_types.js";
 
 const PRINCIPALS = {

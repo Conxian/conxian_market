@@ -8,7 +8,7 @@ import {
   SettlementOrchestrator,
   SettlementRail,
   TrustTier,
-} from "../dist/index.js";
+} from "../dist/src/index.js";
 
 const r = calculateDynamicFee({
   tier: TrustTier.Expedient,
