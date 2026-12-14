@@ -9,11 +9,11 @@
  * 5. Lifecycle Engine: Evaluates tier upgrade thresholds (Reputation >= 40, 70, 90) and downgrade triggers.
  */
 
-import type { FeatureFlags, SettlementRail, TrustTier } from "./core_types.js";
-import { DEFAULT_FEATURE_FLAGS, TrustTier as Tier, SettlementRail as Rail } from "./core_types.js";
-import { calculateRailFee, FeeResult, selectRail, RailPreference } from "./fee_calculator.js";
-import { degradeTierForP0Gaps, detectTrustTierStatic } from "./verification.js";
-import { bearerFromHeader, type MachineTokenAuthority, type VerifyFailure } from "./m2m_auth.js";
+import type { FeatureFlags, SettlementRail, TrustTier } from "../../../src/core_types.js";
+import { DEFAULT_FEATURE_FLAGS, TrustTier as Tier, SettlementRail as Rail } from "../../../src/core_types.js";
+import { calculateRailFee, FeeResult, selectRail, RailPreference } from "../../../src/fee_calculator.js";
+import { degradeTierForP0Gaps, detectTrustTierStatic } from "../../../src/verification.js";
+import { bearerFromHeader, type MachineTokenAuthority, type VerifyFailure } from "../../../src/m2m_auth.js";
 
 // ── Pipeline Interfaces ──
 

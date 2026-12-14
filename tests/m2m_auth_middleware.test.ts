@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TrustTierMiddleware } from "../src/trust_tier_middleware.js";
+import { TrustTierMiddleware } from "../packages/market-settlement/src/trust_tier_middleware.js";
 import { MachineTokenAuthority } from "../src/m2m_auth.js";
 
 const AUD = "https://api.market.conxian.example";

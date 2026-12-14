@@ -33,8 +33,8 @@ import type {
   MultiCloudTelemetryScorecard,
   TimelockTransactionRequest,
   TimelockValidationResult,
-} from "./core_types.js";
-import { type FeeProduct, computeProductTake } from "./fee_product.js";
+} from "../../../src/core_types.js";
+import { type FeeProduct, computeProductTake } from "../../../src/fee_product.js";
 
 export interface YieldSplit {
   grossAmountSat: bigint;
@@ -112,10 +112,10 @@ export class BosYieldSplitter {
     grossAmountSat: bigint,
     options: {
       product?: FeeProduct;
-      signals?: import("./fee_product.js").ProductSignals;
-      tier?: import("./core_types.js").TrustTier;
-      rail?: import("./core_types.js").SettlementRail;
-      volumeDecayTier?: import("./core_types.js").VolumeDecayTier;
+      signals?: import("../../../src/fee_product.js").ProductSignals;
+      tier?: import("../../../src/core_types.js").TrustTier;
+      rail?: import("../../../src/core_types.js").SettlementRail;
+      volumeDecayTier?: import("../../../src/core_types.js").VolumeDecayTier;
       systemLoadFactor?: number;
       matchedJobTakeBps?: number;
     } = {},
@@ -150,10 +150,10 @@ export class BosYieldSplitter {
     telemetry: MultiCloudTelemetryScorecard;
     evaluatedAtIso?: string;
     product?: FeeProduct;
-    signals?: import("./fee_product.js").ProductSignals;
-    tier?: import("./core_types.js").TrustTier;
-    rail?: import("./core_types.js").SettlementRail;
-    volumeDecayTier?: import("./core_types.js").VolumeDecayTier;
+    signals?: import("../../../src/fee_product.js").ProductSignals;
+    tier?: import("../../../src/core_types.js").TrustTier;
+    rail?: import("../../../src/core_types.js").SettlementRail;
+    volumeDecayTier?: import("../../../src/core_types.js").VolumeDecayTier;
     systemLoadFactor?: number;
   }): RealtimeYieldSplitValidation {
     const yieldSplit = BosYieldSplitter.calculateYieldSplit(input.grossAmountSat, {

@@ -29,12 +29,12 @@
  * and the off-chain plan cannot drift.
  */
 
-import { SettlementRail, TrustTier } from "./core_types.js";
+import { SettlementRail, TrustTier } from "../../../src/core_types.js";
 import {
   computeProductTake,
   type FeeProduct,
   type ProductSignals,
-} from "./fee_product.js";
+} from "../../../src/fee_product.js";
 
 /** Canonical wallet/role principals (docs/AGENTS.md §3). */
 export type SettlementRole =
@@ -74,7 +74,7 @@ export interface FeeSettlementInput {
   /** Explicit product. Omit to classify from `signals` (fail-closed). */
   product?: FeeProduct;
   signals?: ProductSignals;
-  volumeDecayTier?: import("./core_types.js").VolumeDecayTier;
+  volumeDecayTier?: import("../../../src/core_types.js").VolumeDecayTier;
   systemLoadFactor?: number;
   matchedJobTakeBps?: number;
 }

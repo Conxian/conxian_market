@@ -79,7 +79,7 @@ export type {
   SlaHealthResult,
   UnifiedHealthSnapshot,
 } from "./monitoring_watcher.js";
-export { TrustTierMiddleware, TrustTierLifecycleEngine, SLA_TEMPLATES, RAIL_ROUTING_MATRIX } from "./trust_tier_middleware.js";
+export { TrustTierMiddleware, TrustTierLifecycleEngine, SLA_TEMPLATES, RAIL_ROUTING_MATRIX } from "../packages/market-settlement/src/trust_tier_middleware.js";
 export type {
   TrustTierHeaders,
   TrustTierPipelineRequest,
@@ -93,8 +93,8 @@ export type {
   TierTransitionStatus,
   AuthenticateOptions,
   AuthenticateResult,
-} from "./trust_tier_middleware.js";
-export { BosYieldSplitter } from "./bos_yield_splitter.js";
+} from "../packages/market-settlement/src/trust_tier_middleware.js";
+export { BosYieldSplitter } from "../packages/market-settlement/src/bos_yield_splitter.js";
 export type {
   YieldSplit,
   RealtimeYieldSplitValidation,
@@ -103,7 +103,7 @@ export type {
   FounderVestingResult,
   InferencePolicyInput,
   InferencePolicyResult,
-} from "./bos_yield_splitter.js";
+} from "../packages/market-settlement/src/bos_yield_splitter.js";
 
 // Two-product rate model (ADR-007): rail vs matched job, one split rule.
 export {
@@ -135,7 +135,7 @@ export type {
   DirectContractRouteResult,
   RouterOptions,
 } from "./market_agnostic_router.js";
-export { JobCardEscrowEngine, EscrowState } from "./job_card_escrow.js";
+export { JobCardEscrowEngine, EscrowState } from "../packages/market-settlement/src/job_card_escrow.js";
 export type {
   EscrowCreationParams,
   JobOutputSubmission,
@@ -143,7 +143,7 @@ export type {
   EscrowRefundResult,
   EscrowReconciliationResult,
   EscrowRecord,
-} from "./job_card_escrow.js";
+} from "../packages/market-settlement/src/job_card_escrow.js";
 export {
   X402_SCHEME,
   X402_CURRENCY,
@@ -306,7 +306,7 @@ export {
 export type { OrgM2mConfig, OrgM2mResult, OrgM2mFailure } from "./org_m2m.js";
 
 // Protocol fee settlement planning (TREASURY-VAULT routing + 50/30/20 sweep)
-export { buildProtocolFeeSettlement, planTreasuryUtilisation, TREASURY_PURPOSES } from "./protocol_fee_settlement.js";
+export { buildProtocolFeeSettlement, planTreasuryUtilisation, TREASURY_PURPOSES } from "../packages/market-settlement/src/protocol_fee_settlement.js";
 export type {
   FeeSettlementConfig,
   FeeSettlementInput,
@@ -317,7 +317,7 @@ export type {
   TreasuryUtilisationLine,
   TreasuryUtilisationPlan,
   VaultSweepPlan,
-} from "./protocol_fee_settlement.js";
+} from "../packages/market-settlement/src/protocol_fee_settlement.js";
 export {
   buildRevenueShareAssignment,
   assignmentProgress,
