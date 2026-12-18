@@ -225,3 +225,60 @@ trust layer, behind on **MPP** (bridge, don't re-base) and **elicitation**, and 
 model reconciles cleanly (rail transports = Product A; escrow-locked = Product B;
 MPP `subscription` = the D-6 surface). Conxian's fee is a **trust-layer fee, not a
 protocol toll** — price and describe it that way.
+
+---
+
+## 8. Demand-side review — 2026-12-18
+
+§1–§7 review the **standards**. This section reviews the **market**: who pays, what they pay for,
+and where a two-person company can actually earn. External claims not read from a primary source in
+this pass are marked **[judgement]**, not fact.
+
+### 8.1 The four layers, and who captures the fee
+
+| Layer | Examples | Revenue model | Fee capture |
+|:---|:---|:---|:---|
+| **Standard** | x402 (Linux Foundation), MPP (Tempo + Stripe), ERC-8004 identity, MCP | none — standards bodies | **0%** by design |
+| **Facilitator / gateway** | Coinbase facilitator, Cloudflare Monetization Gateway + AI Gateway Machine Payments, Stripe | infrastructure subscription, or bundled into cloud spend | thin, and falling; Cloudflare's is a platform feature, not a product **[judgement]** |
+| **Marketplace / registry** | Nevermined, MoltJobs, OKX Agent Payments Protocol, XRPL Agent Commerce, MCP registries | plan/credit subscriptions, take-rate on jobs | the take-rate is the prize, and it needs **two-sided liquidity** |
+| **Trust layer** | attestation, non-custodial escrow, SLA, dispute, proof artifacts | fee on value at risk, not on calls | **open** — x402 deliberately leaves it out |
+
+The economic fact that governs everything: **x402 charges zero protocol fees**, and the largest
+cloud and card companies are members. Any product whose value is "I accept x402" is competing with
+a free feature of Cloudflare. The only durable fee is charged where **money is at risk between two
+parties** — escrow, attestation, dispute — which is ADR-002's thesis, and it is correct.
+
+### 8.2 What the marketplaces actually sell
+
+- **Facilitators** sell convenience to API sellers who already have traffic. They do not create
+  demand; they monetise demand that exists.
+- **Marketplaces** sell discovery plus settlement to agents. They are young, and a marketplace with
+  no buyers has no take-rate. **[judgement]** No verified M2M market-size figure exists (§1.4), and
+  none of these venues has published a paying-agent volume that would justify building for them.
+- **Trust layers** sell to counterparties who cannot trust each other: a buyer paying for work it
+  cannot verify, or a seller delivering work it cannot get paid for. That buyer exists in commercial
+  settlement — which is where the four corridor prospects already sit.
+
+### 8.3 What this means for Conxian
+
+1. **Do not build a marketplace.** A two-sided market needs users on both sides; we have none, and
+   the funded incumbents are buying liquidity with capital we do not have.
+2. **The SDK is a library, not a product.** It ships real trust primitives (`x402_facade`,
+   `x402_v2_wire`, `mpp_bridge`, `replay_guard`, `entitlement_resolver`, `sla_engine`). Its value is
+   realised only inside a service that has paying calls.
+3. **Sell the capability, wrap it in trust.** The thing a buyer will pay for is the answer, not the
+   protocol: a corridor quote, an ISO 20022 mapping, a chain read, a settlement instruction prepared
+   and never signed. Metering is the delivery mechanism; trust is the premium.
+4. **Attach, do not launch.** The first metered endpoint should exist because a named client asked
+   for it (Xago, Peach, Mama Money or Hello Paisa), not because the SDK is ready.
+5. **Identity last.** ERC-8004 lookup is not implemented (#176/#159) and no counterparty has
+   required it. Adopt it when a buyer's compliance asks, not before.
+
+### 8.4 The evolution, stated plainly
+
+The last 21 months built a trust layer for a market that has not yet arrived, and priced it as
+though the market were the constraint. It is not: the constraint is a paying counterparty. The
+agentic-payments standard is now real and free; that makes the *capability* underneath it — and the
+willingness to stand behind a settlement — the only scarce thing. Sell that, per corridor, to a
+licensed counterparty, and let the SDK be the reason the margin is defensible rather than the reason
+the company exists.
