@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Conxian Labs (Pty) Ltd
+//
+// Links the AGPL enforcement path (escrow / protocol-fee / trust-tier gating),
+// so this file is AGPL-3.0-or-later. See LICENSING.md.
+
 /**
  * MCP-402: attach an x402 (HTTP 402 Payment Required) demand to an MCP tool
  * call and gate dispatch on a verified receipt.

@@ -3,12 +3,8 @@
 // `./core_types` instead of `./core_types.js`) because tsconfig used
 // `moduleResolution: "bundler"` + `"type": "module"`, which broke every
 // Node ESM consumer. This script fails fast if that ever regresses.
-import {
-  calculateDynamicFee,
-  SettlementOrchestrator,
-  SettlementRail,
-  TrustTier,
-} from "../dist/src/index.js";
+import { calculateDynamicFee, SettlementRail, TrustTier } from "../dist/src/index.js";
+import { SettlementOrchestrator } from "../dist/src/settlement_surface.js";
 
 const r = calculateDynamicFee({
   tier: TrustTier.Expedient,

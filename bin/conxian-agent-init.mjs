@@ -190,7 +190,7 @@ async function main() {
     const token = process.env[args["token-env"]];
     if (!token) throw new CliError("credential_unavailable", "The diagnostic credential variable is unavailable.");
     let sdk;
-    try { sdk = await import("../dist/src/index.js"); }
+    try { sdk = await import("../dist/src/settlement_surface.js"); }
     catch { throw new CliError("sdk_unavailable", "Build the SDK distribution before diagnostics.", 1); }
     const diagnostic = await sdk.readRegistrationDiagnostic({ owner: args.diagnose,
       baseUrl: args.endpoint, apiToken: token, timeoutMs: Number(args["timeout-ms"]) });
@@ -209,7 +209,7 @@ async function main() {
   }
 
   let sdk;
-  try { sdk = await import("../dist/src/index.js"); }
+  try { sdk = await import("../dist/src/settlement_surface.js"); }
   catch { throw new CliError("sdk_unavailable", "Build the SDK distribution before onboarding or previewing.", 1); }
   const rail = enumValue(args.rail, sdk.SettlementRail, "rail");
   const tier = enumValue(args.tier, sdk.TrustTier, "tier");
