@@ -21,7 +21,7 @@ The snippet performs:
 ## Copy into your own project
 
 ```bash
-npm install @conxian/market-sdk@^0.2.4
+npm install @conxian/market-sdk@^0.3.0
 ```
 
 Then copy `indie-agent-quickstart.ts` and swap the `apiToken` for your managed

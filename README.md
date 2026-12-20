@@ -1,7 +1,7 @@
 # Conxian Market SDK (`@conxian/market-sdk`)
 
 > **Client contracts, local planning and commerce integration for autonomous agents**
-> **Source version:** 0.2.4 | **Qualification:** operation-specific provider and release evidence required
+> **Source version:** 0.3.0 | **Qualification:** operation-specific provider and release evidence required
 
 ---
 
@@ -110,7 +110,7 @@ conxian-agent-init --dry-run --json
 conxian-agent-init --diagnose gateway --endpoint https://gateway.example.invalid --token-env CONXIAN_DIAGNOSTIC_TOKEN --json
 
 # 3-line quickstart against the Managed SaaS Gateway
-npm install @conxian/market-sdk@^0.2.4
+npm install @conxian/market-sdk@^0.3.0
 ```
 
 Select one command per invocation: `--help`, `--schema`, `--graph`, `--version`, `--dry-run`, or `--diagnose`. `--json` applies to any command; `--help --json` returns the schema. Onboarding flags (`--gateway`, `--nexus`, `--rail`, `--tier`, `--output`) apply only to normal onboarding or `--dry-run`. Diagnostic flags (`--endpoint`, `--token-env`, `--timeout-ms`) require `--diagnose`. Mixed commands and unrelated configuration options exit 2 before effects. Run `npm run test:cli` for process conformance; SDK CI includes it in `npm test`.
