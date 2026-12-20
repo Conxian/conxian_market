@@ -1,8 +1,8 @@
 {
   "name": "@conxian/market-sdk",
-  "version": "0.3.0",
-  "description": "Conxian Market SDK — full integration bridge: fee calculator, gateway client, verification, settlement, and SDK capability wiring across the enclave-sdk + lib-conxian-core modules.",
-  "license": "MIT",
+  "version": "0.4.0",
+  "description": "Conxian Market SDK \u2014 full integration bridge: fee calculator, gateway client, verification, settlement, and SDK capability wiring across the enclave-sdk + lib-conxian-core modules.",
+  "license": "(MIT AND AGPL-3.0-or-later)",
   "type": "module",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "import": "./dist/src/index.js"
+    },
+    "./settlement": {
+      "types": "./dist/src/settlement_surface.d.ts",
+      "import": "./dist/src/settlement_surface.js"
     }
   },
   "bin": {

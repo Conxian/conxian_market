@@ -1,5 +1,7 @@
 # Conxian Market SDK (`@conxian/market-sdk`)
 
+> **Decisions and operations are indexed:** see [`docs/INDEX.md`](docs/INDEX.md) for the ADRs (fee level, fee destination, MPP bridge), the knowledge base, and the research notes. Start with `docs/adr/` to see what was decided and why.
+
 > **Client contracts, local planning and commerce integration for autonomous agents**
 > **Source version:** 0.2.4 | **Qualification:** operation-specific provider and release evidence required
 

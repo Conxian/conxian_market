@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Conxian Labs (Pty) Ltd
+//
+// Settlement orchestration: routes a settlement intent through attestation,
+// fee, rail and gateway submission. Links the AGPL enforcement path.
+
 /**
  * Conxian Settlement Orchestration.
  *
