@@ -329,3 +329,26 @@ export type {
   AssignedLeg,
   AssignmentBucket,
 } from "./revenue_share_assignment.js";
+
+// Unified logistics surface (provider-neutral quote/book/track/cancel; no custody)
+export {
+  LOGISTICS_SURFACE_PROFILE,
+  DEFAULT_LOGISTICS_QUOTE_TTL_MS,
+  DEFAULT_LOGISTICS_MAX_QUOTES,
+  DEFAULT_LOGISTICS_MAX_SHIPMENTS,
+  LOGISTICS_MAX_IDENTIFIER_BYTES,
+  LOGISTICS_MAX_TEXT_BYTES,
+  SHIPMENT_STATUSES,
+  LogisticsSurface,
+} from "./logistics_surface.js";
+export type {
+  LogisticsProvider,
+  LogisticsQuote,
+  LogisticsQuoteRequest,
+  LogisticsSurfaceOptions,
+  Parcel,
+  PostalAddress,
+  Shipment,
+  ShipmentStatus,
+  TrackingEvent,
+} from "./logistics_surface.js";
