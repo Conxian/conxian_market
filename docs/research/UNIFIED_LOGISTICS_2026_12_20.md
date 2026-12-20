@@ -81,3 +81,14 @@ test double, not a production adapter.
 - `src/logistics_surface.ts` — contract, validation and bounded state.
 - `tests/logistics_surface.test.ts` — positive and negative conformance.
 - `src/index.ts` — public exports.
+
+## Org alignment
+
+This surface is the booking leg of the org logistics map (`Conxian/.github-private#223`). The adjacent legs are:
+
+- the business BOS supply-chain proof pipeline (`docs/architecture/BOS_SUPPLY_CHAIN_VERIFICATION_AND_PROOF_PIPELINE.md`), which consumes signed checkpoint events;
+- the gateway EDI purchase-order ingress (`POST /ingress/edi`, `/supply/edi`), which settles the commercial document.
+
+Shipment status maps to BOS checkpoints: `booked` to `handoff`, `in_transit` to `shipped`, `delivered` to `received`. `cancelled` has no checkpoint today; it should become an explicit anomaly or a future checkpoint type.
+
+The identifier join (`shipmentId` to BOS `subject_id`) and the first carrier adapter are not built. They are tracked in `Conxian/.github-private#223`, business #2880 and market #549. This section adds no carrier, SLA, customs or custody claim.
