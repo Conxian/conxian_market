@@ -6,8 +6,8 @@ We actively support and maintain the security of the Conxian Marketplace codebas
 
 | Version | Supported |
 | ------- | --------- |
-| v1.0.x  | :white_check_mark: Yes |
-| < v1.0  | :x: No |
+| v0.3.x  | :white_check_mark: Yes |
+| < v0.3  | :x: No |
 
 ---
 
