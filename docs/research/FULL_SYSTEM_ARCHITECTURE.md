@@ -21,47 +21,69 @@ This document provides a comprehensive audit of the **entire Conxian ecosystem**
 
 ## 1. Ecosystem Repository Map
 
-### 1.1 Protocol Layer (DAO-Facing)
+> **Corrected 2026-12-22 against the live GitHub API and release tags.** The tables
+> below previously described a 15-repo organisation that no longer exists: it listed
+> `Conxian/Conxian` as "Mainnet-Ready" when the repository is deleted, and carried
+> versions up to two years behind the published releases. Statuses now name the
+> release tag, not an adjective.
 
-| Repository | Language | Purpose | Status |
+### 1.1 Protocol Layer
+
+| Repository | Language | Purpose | Status (verified 2026-12-22) |
 |:-----------|:--------:|:--------|:-------|
-| **Conxian/Conxian** | Clarity | Protocol primitives, DeFi logic, DAO governance | Mainnet-Ready |
-| **lib-conxian-core** | Rust | Shared protocol primitives, chain adapters | v0.3.x Stable (17 modules, all wired) |
+| **lib-conxian-core** | Rust | Shared protocol primitives, chain adapters | **v0.4.0** (2026-12-17) |
+| ~~Conxian/Conxian~~ | ~~Clarity~~ | ~~Protocol primitives, DeFi logic, DAO governance~~ | **Deleted.** HTTP 404. The "Mainnet-Ready" claim was stale and is withdrawn. |
 
 ### 1.2 Infrastructure Layer
 
-| Repository | Language | Purpose | Status |
+| Repository | Language | Purpose | Status (verified 2026-12-22) |
 |:-----------|:--------:|:--------|:-------|
-| **conxian-gateway** | Rust | Middleware bridging Bitcoin/Stacks with enterprise compliance | v0.1.5+ Active (stacks, rgb, babylon, fedimint adapters) |
-| **conxian-nexus** | Rust | Glass Node - verification, synchronization, proof layer | v0.4.0+ Active (enclave attestation, 13 core modules) |
-| **conxius-enclave-sdk** | Rust | Hardware enclave, FROST DKG, BitVM2, Attestation | **v2.0.12 Production** |
+| **conxian-gateway** | Rust | Middleware bridging Bitcoin/Stacks with enterprise compliance | **v0.1.5** released (2026-07-30). Production serves `0.2.0` with `commit: unknown` — an unpublished build with no provenance. |
+| **conxian-nexus** | Rust | Glass Node - verification, synchronization, proof layer | **v0.4.23** (2026-09-30) |
+| **conxius-enclave-sdk** | Rust | Hardware enclave, FROST DKG, BitVM2, Attestation | **v2.2.1** (2026-12-17) |
 
 ### 1.3 Access & Client Layer
 
-| Repository | Language | Purpose | Status |
+| Repository | Language | Purpose | Status (verified 2026-12-22) |
 |:-----------|:--------:|:--------|:-------|
-| **conxius-wallet** | TypeScript | Sovereign non-custodial wallet (Android-first) | v1.9.5 Production |
-| **conxian_ui** | TypeScript | Public web interface layer | Active |
-| **conxius-platform** | TypeScript | Control-plane scaffolding, CI/CD, orchestration | Active |
+| **conxius-wallet** | TypeScript | Sovereign non-custodial wallet (Android-first) | **v1.9.5** (2026-10-08) |
+| **conxius-platform** | TypeScript | Control plane, CI/CD, orchestration, capability registry | **v0.3.0** (2026-12-12) |
+| ~~conxian_ui~~ | ~~TypeScript~~ | ~~Public web interface layer~~ | **Deleted.** HTTP 404. |
 
 ### 1.4 Tooling Layer
 
-| Repository | Language | Purpose | Status |
+| Repository | Language | Purpose | Status (verified 2026-12-22) |
 |:-----------|:--------:|:--------|:-------|
-| **conxius-orbit** | Python | Deployment tooling, contract rollout, builder CLI | Active |
-| **conxian_market** | Markdown | Settlement core, marketplace, research | Active |
+| **conxian_market** | TypeScript | Settlement core, marketplace, research | **v0.2.4** (2026-11-30) |
+| ~~conxius-orbit~~ | ~~Python~~ | ~~Deployment tooling, contract rollout, builder CLI~~ | **Deleted.** HTTP 404. Earlier notes called it archived; it is gone, and nothing is recoverable. |
 
 ### 1.5 Governance & Narrative
 
-| Repository | Language | Purpose | Status |
+| Repository | Language | Purpose | Status (verified 2026-12-22) |
 |:-----------|:--------:|:--------|:-------|
-| **conxian-business** | TypeScript | CNS - Strategy, legal, operational docs | Private |
+| **conxian-business** | Python | Portfolio governance — doctrine, OpenSpec, approvals | Active (private) |
+| **governance-provider** | — | Governance taxonomy publisher | **Placeholder.** Publishes no taxonomy (`published: false`), which is why the platform taxonomy lock is correctly fail-closed. |
 | **.github** | Python | Public defaults and documentation | Active |
+| **.github-private** | Python | Internal registry | Active (private) |
 | **conxian-labs-site** | HTML | Public website | Active |
+| **conxian-org-site** | MDX | Organisation site | Active |
+| **conxian.github.io** | HTML | Public pages index | Active (`has_pages: true`) |
+| **conxian-tenant0-access** | Python | Tenant-0 vault and access | Active (private) |
+| **dual-spiral-research-extension** | JavaScript | Research extension | Active |
+
+**Org is 16 repositories, not 15.** Three listed above are deleted; four live ones
+(`governance-provider`, `conxian-org-site`, `conxian-tenant0-access`,
+`dual-spiral-research-extension`) were missing from the original map.
 
 ---
 
 ## 2. Economic Integration Points
+
+> **Historical.** Every rate in this section — the 2% protocol fee, the 80/10/10 split,
+> the five revenue streams — is superseded by ADR-007. Do not implement from these
+> numbers. The banner at the top of this document names the authoritative source.
+> Section 1 is current; sections 2 onwards are retained as an audit trail of what the
+> architecture looked like in July 2026.
 
 ### 2.1 Protocol Fee Flow Architecture
 
