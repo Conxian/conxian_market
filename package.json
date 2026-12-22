@@ -37,9 +37,9 @@
   },
   "devDependencies": {
     "@scure/bip39": "^2.5.0",
-    "@stacks/clarinet-sdk": "^4.2.0",
+    "@stacks/clarinet-sdk": "^4.3.0",
     "@stacks/transactions": "^7.8.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
