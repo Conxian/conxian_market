@@ -225,3 +225,76 @@ trust layer, behind on **MPP** (bridge, don't re-base) and **elicitation**, and 
 model reconciles cleanly (rail transports = Product A; escrow-locked = Product B;
 MPP `subscription` = the D-6 surface). Conxian's fee is a **trust-layer fee, not a
 protocol toll** — price and describe it that way.
+
+---
+
+## 8. Demand-side review — corrected 2026-12-18
+
+§1–§7 review the standards. This section reviews the **market and its economics**. An earlier
+version of this section said the agentic market "has not yet arrived" and that the trust layer was
+the open seat. Reading the primary sources again on 2026-12-18 shows that was wrong on both counts.
+The correction is recorded here rather than quietly overwritten.
+
+### 8.1 What changed, verified this pass
+
+| Date | Fact | Source |
+|:---|:---|:---|
+| 2026-05-11 | **x402 batch settlement** — a *core protocol scheme*, not a vendor feature: buyers commit funds to a channel, send cumulative signed vouchers per request, sellers verify with signature math and settle onchain in bulk. "Thousands of granular interactions" at "fractions of a cent" | `x402.org/blog` (authors from Cloudflare and Coinbase) |
+| 2026-06-17 | MPP **sessions** — pay-as-you-go API billing, cheaper to integrate | `mpp.dev/blog` |
+| 2026-08-03 | MPP **relays** — delegate payment validation and settlement without changing the application | `mpp.dev/blog` |
+| 2026-11-11 | MPP **identity primitives** — any identity protocol alongside MPP | `mpp.dev/blog` |
+| 2027-02-08/09 | **x402 Payload**, inaugural community conference, San Francisco | `x402.org` |
+
+And the commercial layer, which the earlier section under-weighted:
+
+- **Nevermined** sells agent payments as a product: cards, crypto and "bank rails soon"; an **AI
+  Services Catalog**; spend **mandates** and reporting; **catalog reselling** for platforms;
+  **merchant listing** ("be found where agents shop, get paid per call or by card"); banks and PSPs
+  as an enterprise segment. It is **ISO 27001 and SOC 2 Type II** certified, and priced at **free
+  (2,000 catalog credits), $20/month, $50/month for an organization**. (`nevermined.ai`, read
+  2026-12-18.)
+- **MPP** publishes a **services directory** of MPP-enabled services, so discovery is being solved
+  by the standard's own ecosystem.
+
+### 8.2 The economics, restated
+
+1. **The infrastructure layer is commoditised and certified.** A merchant can be paid per call
+   through Nevermined for $20/month, with cards, mandates and a compliance certificate. Building
+   payments infrastructure is not a business; buying it costs less than a day of consulting.
+2. **Per-request settlement fees are being designed out.** Batch settlement moves the expensive
+   onchain step off the hot path and amortises it across thousands of calls. Any model that earns a
+   margin on each x402 call is competing with a protocol feature.
+3. **Discovery is being solved by directories**, not by new marketplaces: MPP services, Nevermined
+   catalog, MCP registries. A new two-sided marketplace starts with zero buyers and competes with a
+   free listing.
+4. **What is not solved:** the *capability* being sold, and the *commercial trust* around a
+   cross-border fiat settlement — delivery attestation, escrow with dispute, SLA enforcement,
+   ISO 20022 evidence, and a licence that covers the activity. None of that is a protocol feature,
+   and none of it is in Nevermined's catalogue.
+
+### 8.3 What this means for Conxian (supersedes §8.3 of the first version)
+
+1. **Do not build infrastructure or a marketplace.** Confirmed, with better evidence: the seat is
+   taken by a certified vendor at $20/month and the protocol keeps absorbing more of it.
+2. **Use the directories as distribution.** If a corridor quote or ISO 20022 mapping becomes a
+   metered capability, list it in the MPP services directory and the Nevermined catalog instead of
+   publishing our own discovery surface. That is the cheapest possible route to agent buyers and it
+   needs no commissioning of a Conxian-hosted marketplace.
+3. **Sell enablement to payment companies.** The new demand created by this ecosystem is not
+   "another rail" — it is licensed payment companies wanting their APIs payable by agents: metering,
+   mandates, per-call pricing, reconciliation, evidence. That is a ten-day fixed-price engagement and
+   it fits the same four prospects as the corridor work.
+4. **Sell the capability, not the protocol.** The buyer pays for a corridor answer and for someone
+   who stands behind the settlement. The SDK's trust primitives are the margin defence inside that
+   service, not a product on their own.
+5. **Identity last.** ERC-8004 lookup remains unimplemented (#176/#159) and MPP now offers identity
+   primitives; adopt whichever a buyer's compliance requires, when they require it.
+
+### 8.4 The evolution, stated plainly
+
+The first version of this section read the standards correctly and the market wrongly. The agentic
+economy is not waiting: it has batch settlement, sessions, relays, identity, certified payment
+vendors at consumer prices, and its own conference. What it does not have is **licensed corridor
+settlement with evidence**, and that is the only thing here worth selling. The error to avoid is the
+one this repository has already made twice: mistaking a fast-moving standard for a business, and
+mistaking a business for a build.
