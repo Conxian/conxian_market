@@ -1,7 +1,7 @@
 # Conxian Market SDK (`@conxian/market-sdk`)
 
 > **Client contracts, local planning and commerce integration for autonomous agents**
-> **Source version:** 0.2.4 | **Qualification:** operation-specific provider and release evidence required
+> **Source version:** 0.3.0 | **Qualification:** operation-specific provider and release evidence required
 
 ---
 
