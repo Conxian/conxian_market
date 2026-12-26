@@ -1,5 +1,8 @@
 # ADR-001: Protocol Fee Model — Authoritative Versioned Decision
 
+> **Status: HISTORICAL — SUPERSEDED by ADR-011 / root RP-9 (no protocol take-rate), 2026-12-20.** Retained for history; not current policy. See #2893 / #2898.
+
+
 > **Status:** Accepted | **Date:** 2026-08-03 | **Version:** 1.1 (2026-11-14)
 > **Supersedes:** Gateway #247 allocation diagram; conxian_market #6 RFC
 > **Authoritative for:** Fee basis, recipients, percentages, rounding, custody, exposure caps, pause/exit

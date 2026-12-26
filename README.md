@@ -75,6 +75,8 @@ The following catalog describes source interfaces. It is not a count of qualifie
 
 ## 📊 Economic & Governance Framework
 
+> **⚠️ HISTORICAL MODEL — SUPERSEDED by ADR-011 / root RP-9 (no protocol take-rate), 2026-12-20.** The ADR-007 two-product rate model and the 50/30/20 split below are a **legacy, non-current** pricing model. Conxian's root primitives prohibit a protocol take rate; public surfaces describe service fees, not a settlement take. Fee-enforcement code paths are tracked for removal/re-scope in #2898 / #2893. Conxian takes no custody of funds.
+
 - **Two-Product Rate Model ([ADR-007](docs/adr/ADR_007_TWO_PRODUCT_RATE_MODEL.md))**: the platform take depends on which product a settlement is. **Product A — rail settlement** (raw x402/MCP-402 pass-through) pays the [ADR-005](docs/adr/ADR_005_COMPETITIVE_RATES_WITH_COST_RECOVERY.md) dynamic fee (`max(amount × decayed_bps, rail_floor) × load`, `decayed_bps ∈ {50, 25, 15, 10}`, cost floor = `rail_cost × 1.25`). **Product B — matched job** (job card + escrow + trust-tier attestation + SLA + dispute) pays a **10% take of gross**; the builder keeps **90%**. Routing is **fail-closed** to the matched-job rate when a settlement cannot be classified.
 - **One Split Rule (50/30/20)**: every fee — the rail fee or the matched-job take — is split **50% Operations / 30% Founder Vesting / 20% Ecosystem Growth**. There is exactly one split rule, applied to the platform's take.
 - **Retired**: the **80/10/10 of gross** builder matrix (ADR-001 §1.1) and the static **2.0/1.5/1.0%** decay (ADR-001 §2) are both superseded.
@@ -139,4 +141,4 @@ See [CLI and protocol conformance](docs/CLI_CAPABILITY_PROTOCOL_CONFORMANCE_2026
 
 ## Licensing boundary
 
-The permissive `@conxian/market-sdk` (MIT) depends on the `@conxian/market-settlement` package (**AGPL-3.0-or-later**), which owns fee enforcement, escrow orchestration, protocol-fee accumulation and TrustTier gating. Forking the SDK alone cannot remove fee enforcement. See `LICENSING.md`.
+The permissive `@conxian/market-sdk` (MIT) depends on the `@conxian/market-settlement` package (**AGPL-3.0-or-later**), which currently implements the **legacy** fee-enforcement/escrow paths — superseded by ADR-011/RP-9 (no take, no custody; see #2898 for removal/re-scope) — plus TrustTier gating. Forking the SDK alone cannot remove fee enforcement. See `LICENSING.md`.

@@ -1,5 +1,8 @@
 # ADR-007: Two-Product Rate Model — Rail Settlement vs Matched Job
 
+> **Status: HISTORICAL — SUPERSEDED by ADR-011 / root RP-9 (no protocol take-rate), 2026-12-20.** Retained for history; not current policy. See #2893 / #2898.
+
+
 > **Status:** **Accepted** | **Date:** 2026-11-14 | **Version:** 1.0
 > **Deciders:** Conxian Core Maintainers — **owner sign-off 2026-11-14**
 > **Amends:** ADR-001 §1.1 / §2 and scopes ADR-005 (the competitive rail rates) to the
