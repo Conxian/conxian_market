@@ -89,17 +89,6 @@ describe("SlaEngine", () => {
     expect(result.settlementRejected).toBeDefined();
   });
 
-  it("should notify treasury on fee shortfall", () => {
-    const currentTimeIso = "2026-08-01T05:00:00Z";
-
-    const result = engine.evaluateJobCard(mockJobCard, currentTimeIso, {
-      collectedFeeBps: 150, // Less than 190
-    });
-
-    expect(result.triggeredRules).toContain("SLA-006");
-    expect(result.treasuryNotified).toBeDefined();
-  });
-
   it("should update builder reputation score and calculate eligible TrustTier", () => {
     const initialRecord: BuilderReputationRecord = {
       builderId: "did:conxian:builder-123",
@@ -183,7 +172,7 @@ describe("SlaEngine", () => {
   });
 
 
-  it("should settle SLA fee penalty and process automated escrow clawback", () => {
+  it("should settle SLA penalty and process automated escrow clawback", () => {
     const settlementResult = engine.settleSLAPenalty({
       jobId: "JC-2026-001",
       builderId: "did:conxian:builder-123",
@@ -198,8 +187,7 @@ describe("SlaEngine", () => {
     expect(settlementResult.penaltyBps).toBe(3000); // 30%
     expect(settlementResult.totalPenaltySats).toBe(30_000n);
     expect(settlementResult.remainingEscrowBalanceSats).toBe(70_000n);
-    expect(settlementResult.clawback.clientRemediationBountySats).toBe(15_000n);
-    expect(settlementResult.clawback.treasuryFeeSats).toBe(15_000n);
+    expect(settlementResult.clawback.clientRemediationBountySats).toBe(30_000n);
     expect(settlementResult.gapCardIssued).toBe(true);
     expect(settlementResult.updatedReputationScore).toBe(70); // 80 - 10
   });

@@ -4,7 +4,7 @@
  * These types align with the Rust definitions in:
  *   - lib-conxian-core: TrustTier, SettlementRail, control_model, verifier
  *   - conxius-enclave-sdk: AttestationCertificate, FROST, DLC, Ark, Statechain
- *   - conxian-gateway: ProtocolFeeRecord, billing types
+ *   - conxian-gateway: billing types
  *
  * Canonical source of truth: lib-conxian-core/src/ (Rust)
  */
@@ -76,45 +76,6 @@ export interface AttestationResult {
   error?: string;
 }
 
-// ── Protocol Fee Types (CON-1427 gateway bridge) ──
-
-export interface ProtocolFeeRecord {
-  settlementId: string;
-  rail: SettlementRail;
-  tier: TrustTier;
-  amountSat: bigint;
-  feeSat: bigint;
-  feeBps: number;
-  timestamp: number;
-  builderId: string;
-  txId?: string;
-}
-
-export interface RailFeeBreakdown {
-  rail: SettlementRail;
-  count: number;
-  totalAmountSat: bigint;
-  totalFeeSat: bigint;
-  avgFeeBps: number;
-}
-
-export interface TierFeeBreakdown {
-  tier: TrustTier;
-  count: number;
-  totalFeeSat: bigint;
-}
-
-export interface ProtocolFeeReport {
-  periodStart: number;
-  periodEnd: number;
-  totalSettledSat: bigint;
-  totalFeesSat: bigint;
-  effectiveFeeBps: number;
-  byRail: RailFeeBreakdown[];
-  byTier: TierFeeBreakdown[];
-  eventCount: number;
-}
-
 // ── Settlement Types ──
 
 export interface SettlementRequest {
@@ -130,7 +91,6 @@ export interface SettlementRequest {
 export interface SettlementResult {
   success: boolean;
   settlementId: string;
-  fee: ProtocolFeeRecord;
   txId?: string;
   rail: SettlementRail;
   error?: string;
@@ -337,92 +297,6 @@ export interface MrrReport {
   enterpriseDiscountApplied: boolean;
 }
 
-// ── Revenue Types ──
-
-export interface RevenueScenario {
-  name: string;
-  monthlyVolumeUsd: number;
-  btcPriceUsd: number;
-  /** Matched-job volume (10% take). Defaults to the whole `monthlyVolumeUsd`. */
-  matchedJobVolumeUsd?: number;
-  /** Raw rail volume (dynamic rate). Defaults to 0. */
-  railVolumeUsd?: number;
-  /** Rail rate in basis points. Defaults to the TIER_1 launch rate (50 bps). */
-  railRateBps?: number;
-  /** Matched-job take in basis points. Defaults to 10%. */
-  matchedJobTakeBps?: number;
-}
-
-export interface RevenueProjection {
-  scenario: string;
-  byStream: {
-    /** Total platform take: matched-job take + rail take (ADR-007). */
-    protocolFee: number;
-    /** Matched-job take alone (10% of matched-job volume). */
-    matchedJobTake: number;
-    /** Rail take alone (dynamic rate × rail volume). */
-    railTake: number;
-    /** Retired — not collected. */
-    premiumSurcharge: number;
-    /** Retired — not collected. */
-    institutional: number;
-    /** Retired — not collected. */
-    communityPools: number;
-    /** Retired — not collected. */
-    stakingYield: number;
-  };
-  totalMonthlyUsd: number;
-  pctOfTarget: number;
-}
-
-// ── Dynamic Fee Model Types (ADR-004) ──
-
-export type VolumeDecayTier = "TIER_1" | "TIER_2" | "TIER_3" | "TIER_4";
-
-export interface FeeOptions {
-  tier: TrustTier;
-  rail: SettlementRail;
-  amountSat: bigint;
-  volumeDecayTier?: VolumeDecayTier;
-  systemLoadFactor?: number;
-  enterpriseSubscriptionCap?: boolean;
-}
-
-export interface DynamicFeeResult {
-  tier: TrustTier;
-  rail: SettlementRail;
-  amountSat: bigint;
-  percentageFeeSat: bigint;
-  flatFloorSat: bigint;
-  effectiveFeeSat: bigint;
-  effectiveBps: number;
-  systemLoadFactor: number;
-  volumeDecayTier: VolumeDecayTier;
-  distribution: {
-    operationsSat: bigint;
-    foundersSat: bigint;
-    ecosystemSat: bigint;
-  };
-}
-
-export interface DynamicRevenueScenario {
-  name: string;
-  monthlyVolumeUsd: number;
-  btcPriceUsd: number;
-  averageTxnSat: number;
-  rail: SettlementRail;
-  volumeDecayTier: VolumeDecayTier;
-  systemLoadFactor: number;
-}
-
-export interface DynamicRevenueProjection {
-  scenario: string;
-  monthlyTxns: number;
-  averageFeeSat: number;
-  totalMonthlyFeeSat: bigint;
-  totalMonthlyFeeUsd: number;
-}
-
 // ── Feature Flags (P0-gated capabilities) ──
 
 export interface FeatureFlags {
@@ -430,8 +304,6 @@ export interface FeatureFlags {
   attestationAvailable: boolean;
   /** P0-4: CCTP fail-closed enforced */
   cctpFailClosed: boolean;
-  /** P0-7/CON-1427: Protocol fee collection active on-chain */
-  protocolFeeActive: boolean;
   /** Statechain (Spark) VTXO protocol unlocked */
   statechainAvailable: boolean;
   /** BitVM2 optimistic proof verification available */
@@ -447,7 +319,6 @@ export interface FeatureFlags {
 export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   attestationAvailable: false,   // P0-1..P0-3
   cctpFailClosed: true,          // P0-4 enforced by gateway
-  protocolFeeActive: false,      // P0-7 Phase C pending
   statechainAvailable: false,    // ProtocolUnsupported gate
   bitvm2Available: false,        // ProtocolUnsupported gate
   frostAvailable: false,         // ProtocolUnsupported gate
@@ -466,13 +337,11 @@ export interface CapabilitySummary {
   enclaveModules: Record<string, boolean>;
   monitoringWatcherEnabled: boolean;
   trustTierMiddlewareEnabled: boolean;
-  bosYieldSplitterEnabled: boolean;
   marketAgnosticRouterEnabled: boolean;
   jobCardEscrowEngineEnabled: boolean;
   x402EscrowGatewayEnabled?: boolean;
   trustTierLifecycleEnabled?: boolean;
   slaPenaltyEngineEnabled?: boolean;
-  treasuryGovernanceEnabled?: boolean;
   clientInstallerEnabled?: boolean;
   agentRegistryEnabled?: boolean;
   mcp402FacadeEnabled?: boolean;
@@ -498,7 +367,6 @@ export interface SLAPenaltyClawbackRecord {
   jobId: string;
   penaltySats: bigint;
   clientRemediationBountySats: bigint;
-  treasuryFeeSats: bigint;
   clawbackTimestampIso: string;
 }
 
@@ -515,54 +383,6 @@ export interface SLAPenaltySettlementResult {
   reputationDelta: number;
   gapCardIssued: boolean;
   settledAtIso: string;
-}
-
-// ── Treasury Governance & Founder Escrow Types (Session 60) ──
-
-export interface TimelockTransactionRequest {
-  transactionId: string;
-  proposedByDid: string;
-  amountSat: bigint;
-  targetAddress: string;
-  purpose: string;
-  proposedAtTimestampIso: string;
-  executionTimestampIso: string;
-  signerSignatures: string[];
-}
-
-export interface TimelockValidationResult {
-  transactionId: string;
-  requiresTimelock: boolean;
-  timelockSatisfied: boolean;
-  timeElapsedHours: number;
-  signerQuorumMet: boolean;
-  validSignerCount: number;
-  requiredQuorum: number;
-  authorized: boolean;
-  violations: string[];
-}
-
-export interface FounderEscrowSchedule {
-  founderId: string;
-  totalAllocatedSat: bigint;
-  monthsElapsed: number;
-  monthlyBaseCapSat: bigint;
-  requestedBonusSat: bigint;
-  daoApprovedBonus: boolean;
-  escrowBalanceSat: bigint;
-}
-
-export interface FounderEscrowPayoutResult {
-  founderId: string;
-  isVested: boolean;
-  vestedRatio: number;
-  vestedAmountSat: bigint;
-  authorizedMonthlyBaseSat: bigint;
-  authorizedBonusSat: bigint;
-  totalPayoutSat: bigint;
-  emergencyLimitSat: bigint;
-  isEscrowWithinLimit: boolean;
-  violations: string[];
 }
 
 // ── Client Onboarding & Unified Installer Types (Session 61) ──
@@ -755,61 +575,6 @@ export interface SlaPolicyEvaluationResult {
   timestampIso: string;
 }
 
-// ── Session 72: ADR-004 Dynamic Fee Floor Reporting & Mempool Oracle Types ──
-
-export interface DynamicSettlementEvent {
-  settlementId: string;
-  tier: TrustTier;
-  rail: SettlementRail;
-  amountSat: bigint;
-  volumeDecayTier?: VolumeDecayTier;
-  systemLoadFactor?: number;
-  enterpriseSubscriptionCap?: boolean;
-  timestamp: number;
-  builderId: string;
-}
-
-export interface DynamicFeeBreakdownByRail {
-  rail: SettlementRail;
-  count: number;
-  totalAmountSat: bigint;
-  totalFeeSat: bigint;
-  floorDominatedCount: number;
-  percentageDominatedCount: number;
-  avgEffectiveBps: number;
-}
-
-export interface DynamicFeeReport {
-  periodStart: number;
-  periodEnd: number;
-  totalSettlements: number;
-  totalVolumeSat: bigint;
-  totalFeeSat: bigint;
-  floorDominatedSettlements: number;
-  percentageDominatedSettlements: number;
-  effectiveFeeBps: number;
-  distribution: {
-    operationsSat: bigint;
-    foundersSat: bigint;
-    ecosystemSat: bigint;
-  };
-  byRail: Record<string, DynamicFeeBreakdownByRail>;
-}
-
-export interface MempoolFeeSample {
-  fastestFeeSatVb: number;
-  halfHourFeeSatVb: number;
-  hourFeeSatVb: number;
-  minimumFeeSatVb: number;
-  percentile?: number;
-}
-
-export interface LoadOracleAdapterConfig {
-  sample: MempoolFeeSample;
-  baselineFastestFeeSatVb?: number;
-  maxFastestFeeSatVb?: number;
-}
-
 // ── Session 75: Multi-Dimensional Scoring, Multi-Cloud Telemetry & BitVM3 Types ──
 
 export interface X402VolumeInput {
@@ -980,7 +745,6 @@ export interface BusinessOpportunityInput {
   title: string;
   targetRail: DecentralizedSystemRail;
   estimatedTamUsd: number;
-  feeCapturePct: number;
   technicalFeasibilityScore: number; // 0-100
   slaAlignmentScore: number; // 0-100
 }
@@ -990,7 +754,6 @@ export interface BusinessOpportunityScorecard {
   title: string;
   targetRail: DecentralizedSystemRail;
   overallOpportunityScore: number; // 0-100
-  projectedAnnualRevenueUsd: number;
   feasibilityTier: "HIGH" | "MEDIUM" | "LOW";
   evaluatedAtIso: string;
 }

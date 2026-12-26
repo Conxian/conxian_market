@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Conxian Labs (Pty) Ltd
 //
-// Links the AGPL enforcement path (escrow / protocol-fee / trust-tier gating),
+// Links the AGPL enforcement path (non-custodial escrow / trust-tier gating),
 // so this file is AGPL-3.0-or-later. See LICENSING.md.
 
 import {
@@ -31,7 +31,6 @@ import type {
   MultiDimensionalScoreResult,
   NetworkValuationEvaluation,
 } from "./core_types.js";
-import type { RealtimeYieldSplitValidation } from "../packages/market-settlement/src/bos_yield_splitter.js";
 
 /**
  * Conxian Market SDK Bridge — Unified Client Interface for Marketplace Services.
@@ -44,17 +43,15 @@ import type { RealtimeYieldSplitValidation } from "../packages/market-settlement
  *   - SLA Engine (autonomous SLA evaluation, gap card bounties & auto-resolution, multi-cloud SLA health)
  *   - Monitoring Watcher (sBTC, Fedimint, Babylon, Treasury, and Multi-cloud telemetry watcher)
  *   - TrustTier Middleware (HTTP/MCP request verification & routing pipeline)
- *   - BOS Yield Splitter (two-product take, 50/30/20 split of the take, real-time yield validation, founder vesting, inference policy)
  *   - Market-Agnostic Router (Zero-custody validation, BYO DeFi protocol adapter resolution)
  *   - Job Card Escrow Engine (ERC-8183 programmable escrow creation, output submission)
- *   - Fee Calculator (ADR-005 dynamic fee with tier/rail breakdown)
  *   - x402 Escrow Gateway (Multi-rail HTTP 402 payment demands)
  *   - Client Installer Engine (Client onboarding, system setup, domain routing firewall)
  *   - Multi-Dimensional Scoring Engine (WPS and network valuation impact using live x402 volume and escrow state)
  */
 
 import { GatewayClient, type GatewayConfig } from "./gateway_client.js";
-import { GatewayVerifier, degradeTierForP0Gaps } from "./verification.js";
+import { GatewayVerifier, degradeTierForP0Gaps, detectTrustTierStatic as detectTier } from "./verification.js";
 import { SettlementOrchestrator, type SettlementProofVerificationResult } from "./settlement.js";
 import {
   SlaEngine,
@@ -65,17 +62,6 @@ import {
   type GapCardAutoResolutionResult,
 } from "./sla_engine.js";
 import {
-  detectTrustTier as detectTier,
-  calculateRailFee,
-  calculateDynamicFee,
-  calculateVolumeDecayedBps,
-  getRailDefaultFlatFloor,
-  projectRevenue,
-  projectDynamicRevenueScenario,
-  generateDynamicFeeReport,
-  resolveSystemLoadFromMempool,
-} from "./fee_calculator.js";
-import {
   TrustTier,
   SettlementRail,
   TrustTier as Tier,
@@ -84,24 +70,12 @@ import {
   type FeatureFlags,
   type JobCard,
   type JobCardStatus,
-  type ProtocolFeeRecord as FeeResult,
-  type FeeOptions,
-  type DynamicFeeResult,
-  type VolumeDecayTier,
-  type RevenueProjection,
-  type DynamicRevenueProjection,
-  type RevenueScenario,
-  type DynamicRevenueScenario,
   type SettlementRequest,
   type SettlementResult,
   type CapabilitySummary,
   type SLAPenaltySettlementRequest,
   type SLAPenaltySettlementResult,
   type SLAPenaltyClawbackRecord,
-  type TimelockTransactionRequest,
-  type TimelockValidationResult,
-  type FounderEscrowSchedule,
-  type FounderEscrowPayoutResult,
 } from "./core_types.js";
 import { MonitoringWatcher, type SlaHealthResult, type UnifiedHealthSnapshot } from "./monitoring_watcher.js";
 import type {
@@ -120,15 +94,6 @@ import {
   type TierDowngradeRequest,
   type TierDowngradeResult,
 } from "../packages/market-settlement/src/trust_tier_middleware.js";
-import {
-  BosYieldSplitter,
-  type FounderVestingInput,
-  type FounderVestingResult,
-  type InferencePolicyInput,
-  type InferencePolicyResult,
-  type ProtocolFeeDistribution,
-  type YieldSplit,
-} from "../packages/market-settlement/src/bos_yield_splitter.js";
 import {
   MarketAgnosticRouter,
   type DeprecationAdvisory,
@@ -161,20 +126,6 @@ import {
   type X402TrustProofArtifact,
   type X402AttestationVerificationResult,
 } from "./x402_facade.js";
-import {
-  buildProtocolFeeSettlement,
-  planTreasuryUtilisation,
-  type FeeSettlementConfig,
-  type FeeSettlementInput,
-  type ProtocolFeeSettlementPlan,
-  type TreasuryUtilisationPlan,
-  type VaultSweepPlan,
-} from "../packages/market-settlement/src/protocol_fee_settlement.js";
-import {
-  buildRevenueShareAssignment,
-  type RevenueShareAssignment,
-  type AssignmentResult,
-} from "./revenue_share_assignment.js";
 
 export class ConxianMarketSDK {
   readonly gateway: GatewayClient;
@@ -183,7 +134,6 @@ export class ConxianMarketSDK {
   readonly slaEngine: SlaEngine;
   readonly monitoringWatcher: MonitoringWatcher;
   readonly trustTierMiddleware: TrustTierMiddleware;
-  readonly bosYieldSplitter: typeof BosYieldSplitter;
   readonly marketAgnosticRouter: typeof MarketAgnosticRouter;
   readonly jobCardEscrowEngine: JobCardEscrowEngine;
   readonly x402EscrowGateway: X402EscrowGateway;
@@ -209,7 +159,6 @@ export class ConxianMarketSDK {
     this.slaEngine = new SlaEngine();
     this.monitoringWatcher = new MonitoringWatcher();
     this.trustTierMiddleware = new TrustTierMiddleware(flags);
-    this.bosYieldSplitter = BosYieldSplitter;
     this.marketAgnosticRouter = MarketAgnosticRouter;
     this.jobCardEscrowEngine = new JobCardEscrowEngine(this.slaEngine);
     this.x402EscrowGateway = new X402EscrowGateway(this.jobCardEscrowEngine);
@@ -253,60 +202,6 @@ export class ConxianMarketSDK {
     return tier !== Tier.ObserverOnly;
   }
 
-  // ── Capability 4: Fee Calculator & Revenue Model ──
-
-  calculateFee(
-    amountSat: bigint,
-    tier: TrustTier,
-    rail: SettlementRail
-  ): FeeResult {
-    const feeInfo = calculateRailFee(amountSat, tier, rail);
-    return {
-      settlementId: `fee-${Date.now()}`,
-      rail,
-      tier,
-      amountSat,
-      feeSat: feeInfo.feeSat,
-      feeBps: feeInfo.feeBps,
-      timestamp: Date.now(),
-      builderId: "system",
-    };
-  }
-
-  projectRevenue(scenario: RevenueScenario): RevenueProjection {
-    return projectRevenue(scenario);
-  }
-
-  calculateDynamicFee(options: FeeOptions): DynamicFeeResult {
-    return calculateDynamicFee(options);
-  }
-
-  getVolumeDecayedBps(tier: VolumeDecayTier): number {
-    return calculateVolumeDecayedBps(tier);
-  }
-
-  getRailDefaultFlatFloor(rail: SettlementRail): bigint {
-    return getRailDefaultFlatFloor(rail);
-  }
-
-  projectDynamicRevenue(scenario: DynamicRevenueScenario): DynamicRevenueProjection {
-    return projectDynamicRevenueScenario(scenario);
-  }
-
-  generateDynamicFeeReport(
-    events: import("./core_types.js").DynamicSettlementEvent[],
-    periodStart: number,
-    periodEnd: number
-  ): import("./core_types.js").DynamicFeeReport {
-    return generateDynamicFeeReport(events, periodStart, periodEnd);
-  }
-
-  resolveSystemLoadFromMempool(
-    config: import("./core_types.js").LoadOracleAdapterConfig
-  ): number {
-    return resolveSystemLoadFromMempool(config);
-  }
-
   // ── Capability 5: Settlement Orchestration & Non-Custodial Proof Verification ──
 
   async executeSettlement(
@@ -335,7 +230,6 @@ export class ConxianMarketSDK {
     options?: {
       lastActivityTimeIso?: string;
       actualTrustTier?: TrustTier;
-      collectedFeeBps?: number;
       disputeCount?: number;
     }
   ): SlaEvaluationResult {
@@ -406,95 +300,6 @@ export class ConxianMarketSDK {
 
   evaluateTierDowngrade(req: TierDowngradeRequest): TierDowngradeResult {
     return this.trustTierMiddleware.evaluateTierDowngrade(req);
-  }
-
-  // ── Capability 9: BOS Yield Splitter & Treasury Multi-Sig Timelock ──
-
-  calculateYieldSplit(
-    grossAmountSat: bigint,
-    options?: Parameters<typeof BosYieldSplitter.calculateYieldSplit>[1],
-  ): YieldSplit {
-    return BosYieldSplitter.calculateYieldSplit(grossAmountSat, options);
-  }
-
-  /**
-   * Distribute a protocol fee 50% Ops / 30% Founders / 20% Ecosystem.
-   *
-   * `feeSat` is the fee produced by the canonical dynamic model
-   * (`calculateDynamicFee`, ADR-004/ADR-005) — this method only splits it, it
-   * does not compute a rate. Use `calculateDynamicFee`/`calculateFee` for the
-   * amount.
-   */
-  distributeProtocolFee(feeSat: bigint): ProtocolFeeDistribution {
-    const operationsTreasurySat = (feeSat * 50n) / 100n;
-    const founderCompensationSat = (feeSat * 30n) / 100n;
-    const ecosystemGrowthSat = feeSat - operationsTreasurySat - founderCompensationSat;
-    return {
-      feeSat,
-      operationsTreasurySat,
-      founderCompensationSat,
-      ecosystemGrowthSat,
-    };
-  }
-
-  evaluateFounderVesting(input: FounderVestingInput): FounderVestingResult {
-    return BosYieldSplitter.evaluateFounderVesting(input);
-  }
-
-  /**
-   * Build the complete recipient instruction set for a released settlement:
-   * builder payout, TREASURY-VAULT intake, ecosystem payout, and the vault's
-   * 50/30/20 sweep. Fails closed while any role principal is unconfigured.
-   */
-  planProtocolFeeSettlement(
-    input: FeeSettlementInput,
-    config: FeeSettlementConfig
-  ): ProtocolFeeSettlementPlan {
-    return buildProtocolFeeSettlement(input, config);
-  }
-
-  /**
-   * Map a vault sweep to the documented treasury purposes and target asset mix.
-   * Descriptive only: it grants no spend authority.
-   */
-  planTreasuryUtilisation(sweep: VaultSweepPlan): TreasuryUtilisationPlan {
-    return planTreasuryUtilisation(sweep);
-  }
-
-  /**
-   * Apply capped revenue-share assignments to a vault sweep's OPERATIONS bucket.
-   * Non-dilutive financing: a lender takes a slice of the Ops bucket until a
-   * repayment cap, then 100% reverts. FOUNDERS/ECOSYSTEM are ring-fenced.
-   * Off by default — pass no assignments and the bucket is untouched.
-   */
-  applyRevenueShareAssignment(
-    sweep: VaultSweepPlan,
-    assignments?: RevenueShareAssignment[]
-  ): AssignmentResult {
-    return buildRevenueShareAssignment({
-      operationsSat: sweep.operationsSat,
-      assignments,
-    });
-  }
-
-  verifyInferencePolicy(input: InferencePolicyInput): InferencePolicyResult {
-    return BosYieldSplitter.verifyInferencePolicy(input);
-  }
-
-  validateTimelockAndMultisig(
-    req: TimelockTransactionRequest,
-    options?: {
-      highValueThresholdSats?: bigint;
-      requiredQuorum?: number;
-    }
-  ): TimelockValidationResult {
-    return BosYieldSplitter.validateTimelockAndMultisig(req, options);
-  }
-
-  processFounderEscrowPayout(
-    schedule: FounderEscrowSchedule
-  ): FounderEscrowPayoutResult {
-    return BosYieldSplitter.processFounderEscrowPayout(schedule);
   }
 
   // ── Capability 10: Market-Agnostic Non-Custodial Router & BYO DeFi ──
@@ -811,7 +616,7 @@ export class ConxianMarketSDK {
     return this.multiDimensionalScoring.evaluateNetworkValuationImpact(agentMetrics);
   }
 
-  // ── Capability 16: Multi-Cloud Telemetry & Live Yield Validation ──
+  // ── Capability 16: Multi-Cloud Telemetry ──
 
   aggregateMultiCloudTelemetry(input: MultiCloudTelemetryInput): MultiCloudTelemetryScorecard {
     return this.monitoringWatcher.aggregateMultiCloudTelemetry(input);
@@ -820,15 +625,6 @@ export class ConxianMarketSDK {
   evaluateMultiCloudSlaHealth(input: MultiCloudTelemetryInput, baseSla?: SlaHealthResult): SlaHealthResult {
     const scorecard = this.aggregateMultiCloudTelemetry(input);
     return this.slaEngine.evaluateMultiCloudSlaHealth(scorecard, baseSla);
-  }
-
-  validateYieldSplitRealtime(
-    grossAmountSat: bigint,
-    telemetryInput: MultiCloudTelemetryInput,
-    options?: Omit<Parameters<typeof BosYieldSplitter.validateYieldSplitRealtime>[0], "grossAmountSat" | "telemetry">,
-  ): RealtimeYieldSplitValidation {
-    const scorecard = this.aggregateMultiCloudTelemetry(telemetryInput);
-    return this.bosYieldSplitter.validateYieldSplitRealtime({ grossAmountSat, telemetry: scorecard, ...options });
   }
 
   // ── Capability 17: Universal Verification Adapter & BitVM3 Fraud Proofs ──
@@ -927,13 +723,11 @@ evaluateSlaPolicyAndExemptions(
       },
       monitoringWatcherEnabled: true,
       trustTierMiddlewareEnabled: true,
-      bosYieldSplitterEnabled: true,
       marketAgnosticRouterEnabled: true,
       jobCardEscrowEngineEnabled: true,
       x402EscrowGatewayEnabled: true,
       trustTierLifecycleEnabled: true,
       slaPenaltyEngineEnabled: true,
-      treasuryGovernanceEnabled: true,
       clientInstallerEnabled: true,
       agentRegistryEnabled: true,
       mcp402FacadeEnabled: true,

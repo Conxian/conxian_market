@@ -5,7 +5,7 @@
  * from `docs/knowledge_base/sla_bounty_system.md`.
  *
  * Key Capabilities:
- *   - SLA Rule Evaluation (`SLA-001` through `SLA-007`)
+ *   - SLA Rule Evaluation (`SLA-001` through `SLA-006`)
  *   - CJCS Gap Card Generation with Urgency-based Pricing & Floors
  *   - TrustTier Gating & Auto-Execution Matrix
  *   - Builder Reputation Tracking & TrustTier Mapping
@@ -25,36 +25,31 @@ export type SlaRuleId =
   | "SLA-003"
   | "SLA-004"
   | "SLA-005"
-  | "SLA-006"
-  | "SLA-007";
+  | "SLA-006";
 
 export type SlaConditionKind =
   | "deadline_exceeded"
   | "builder_unresponsive"
   | "trust_tier_mismatch"
-  | "fee_shortfall"
   | "quality_dispute";
 
 export type SlaCondition =
   | { kind: "deadline_exceeded"; gracePeriodSeconds: number }
   | { kind: "builder_unresponsive"; maxIdleSeconds: number }
   | { kind: "trust_tier_mismatch"; required: TrustTier; actual: TrustTier }
-  | { kind: "fee_shortfall"; minCollectedBps: number }
   | { kind: "quality_dispute"; minDisputeCount: number };
 
 export type SlaActionKind =
   | "generate_gap_card"
   | "reopen_job_card"
   | "flag_builder"
-  | "reject_settlement"
-  | "notify_treasury";
+  | "reject_settlement";
 
 export type SlaAction =
   | { kind: "generate_gap_card"; urgency: UrgencyTier }
   | { kind: "reopen_job_card"; escalatePriority?: boolean }
   | { kind: "flag_builder"; severity: "warn" | "suspend" | "ban" }
-  | { kind: "reject_settlement"; reason: string }
-  | { kind: "notify_treasury"; reason: string };
+  | { kind: "reject_settlement"; reason: string };
 
 export interface SlaRule {
   id: SlaRuleId;
@@ -104,7 +99,6 @@ export interface SlaEvaluationResult {
   reopenJobCard: boolean;
   builderFlagged?: "warn" | "suspend" | "ban";
   settlementRejected?: string;
-  treasuryNotified?: string;
 }
 
 export interface BuilderReputationRecord {
@@ -172,12 +166,6 @@ export const DEFAULT_SLA_RULESET: SlaRule[] = [
   },
   {
     id: "SLA-006",
-    condition: { kind: "fee_shortfall", minCollectedBps: 190 }, // Expected 200 bps (2%)
-    action: { kind: "notify_treasury", reason: "Protocol fee collected below 95% threshold" },
-    trustTierGate: Tier.ObserverOnly,
-  },
-  {
-    id: "SLA-007",
     condition: { kind: "quality_dispute", minDisputeCount: 3 },
     action: { kind: "flag_builder", severity: "suspend" },
     trustTierGate: Tier.Managed,
@@ -232,7 +220,6 @@ export class SlaEngine {
     options: {
       lastActivityTimeIso?: string;
       actualTrustTier?: TrustTier;
-      collectedFeeBps?: number;
       disputeCount?: number;
     } = {}
   ): SlaEvaluationResult {
@@ -257,7 +244,6 @@ export class SlaEngine {
     let reopenJobCard = false;
     let builderFlagged: "warn" | "suspend" | "ban" | undefined;
     let settlementRejected: string | undefined;
-    let treasuryNotified: string | undefined;
 
     for (const rule of this.rules) {
       let isTriggered = false;
@@ -283,12 +269,6 @@ export class SlaEngine {
         }
         case "trust_tier_mismatch": {
           if (options.actualTrustTier && options.actualTrustTier !== jobCard.tier) {
-            isTriggered = true;
-          }
-          break;
-        }
-        case "fee_shortfall": {
-          if (options.collectedFeeBps !== undefined && options.collectedFeeBps < rule.condition.minCollectedBps) {
             isTriggered = true;
           }
           break;
@@ -329,10 +309,6 @@ export class SlaEngine {
             settlementRejected = rule.action.reason;
             break;
           }
-          case "notify_treasury": {
-            treasuryNotified = rule.action.reason;
-            break;
-          }
         }
       }
     }
@@ -346,7 +322,6 @@ export class SlaEngine {
       reopenJobCard,
       builderFlagged,
       settlementRejected,
-      treasuryNotified,
     };
   }
 
@@ -518,21 +493,17 @@ export class SlaEngine {
   }
 
   /**
-   * Internal clawback router deducting penalty satoshis to remediation pool and treasury fee.
+   * Internal clawback router routing penalty satoshis to the client remediation pool.
    */
   processSLAPenaltyClawback(
     jobId: string,
     totalPenaltySats: bigint,
     timestampIso: string
   ): SLAPenaltyClawbackRecord {
-    const clientRemediationBountySats = totalPenaltySats / 2n;
-    const treasuryFeeSats = totalPenaltySats - clientRemediationBountySats;
-
     return {
       jobId,
       penaltySats: totalPenaltySats,
-      clientRemediationBountySats,
-      treasuryFeeSats,
+      clientRemediationBountySats: totalPenaltySats,
       clawbackTimestampIso: timestampIso,
     };
   }

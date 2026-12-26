@@ -96,7 +96,7 @@ describe("x402 facade & gateway", () => {
     expect(params.rail).toBe(SettlementRail.Lightning);
   });
 
-  it("locks escrow and previews 80/10/10 yield split through X402EscrowGateway", () => {
+  it("locks escrow through X402EscrowGateway", () => {
     const slaEngine = new SlaEngine();
     const escrowEngine = new JobCardEscrowEngine(slaEngine);
     const gateway = new X402EscrowGateway(escrowEngine);
@@ -121,13 +121,6 @@ describe("x402 facade & gateway", () => {
     expect(escrow.jobId).toBe("job-1");
     expect(escrow.state).toBe(EscrowState.Open);
     expect(escrow.budgetSat).toBe(1_000_000n);
-
-    const yieldSplit = gateway.previewYieldSplit(demand);
-    // An x402 demand is a raw rail call: ADR-005 dynamic fee (50 bps here).
-    expect(yieldSplit.product).toBe("rail");
-    expect(yieldSplit.builderSat).toBe(995_000n);
-    expect(yieldSplit.takeSat).toBe(5_000n);
-    expect(yieldSplit.operationsSat).toBe(2_500n);
   });
 
   it("builds a local correlation record using an explicitly successful verifier fixture", async () => {

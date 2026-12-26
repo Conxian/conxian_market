@@ -125,8 +125,7 @@ export type SlaGapKind =
   | "stale_jobcard"
   | "sla_breach"
   | "builder_abandonment"
-  | "trust_tier_violation"
-  | "fee_shortfall";
+  | "trust_tier_violation";
 
 export interface SlaGapRuleViolation {
   ruleId: string;
@@ -144,8 +143,6 @@ export interface JobCardSlaAuditInput {
   lastActivityAt?: number; // timestamp in ms
   requiredTrustTier: TrustTier;
   builderTrustTier?: TrustTier;
-  expectedFeeSat: bigint;
-  collectedFeeSat: bigint;
 }
 
 export interface SlaHealthInput {
@@ -561,17 +558,6 @@ export class MonitoringWatcher {
       });
     }
 
-    // Rule 5: Fee Shortfall (collectedFee < expectedFee)
-    if (job.state === "Completed" && job.collectedFeeSat < job.expectedFeeSat) {
-      violations.push({
-        ruleId: "SLA-RULE-005",
-        kind: "fee_shortfall",
-        jobId: job.jobId,
-        severity: "YELLOW",
-        description: `JobCard ${job.jobId} collected fee (${job.collectedFeeSat} sat) below expected (${job.expectedFeeSat} sat)`,
-      });
-    }
-
     return violations;
   }
 
@@ -594,7 +580,7 @@ export class MonitoringWatcher {
         if (v.kind === "sla_breach") breachCount++;
         if (v.kind === "builder_abandonment") abandonmentCount++;
         if (v.kind === "stale_jobcard") staleCount++;
-        if (v.kind === "trust_tier_violation" || v.kind === "fee_shortfall") violationCount++;
+        if (v.kind === "trust_tier_violation") violationCount++;
       }
     }
 

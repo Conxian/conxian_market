@@ -20,7 +20,6 @@ import type {
   JobCard,
   JobCardStatus,
   M2MSettlement,
-  ProtocolFeeReport,
   SettlementIntent,
   SettlementRail,
   SettlementRequest,
@@ -67,7 +66,6 @@ export class SettlementOrchestrator {
       return {
         success: false,
         settlementId: request.id,
-        fee: this.emptyFee(request),
         rail: request.rail,
         error: `Rail ${request.rail} not available at tier ${tier}`,
       };
@@ -93,7 +91,6 @@ export class SettlementOrchestrator {
       return {
         success: false,
         settlementId: request.id,
-        fee: this.emptyFee(request),
         rail: request.rail,
         error: String(err),
       };
@@ -212,23 +209,6 @@ export class SettlementOrchestrator {
       return true;
     });
   }
-
-  private emptyFee(req: SettlementRequest): {
-    settlementId: string; rail: SettlementRail; tier: TrustTier;
-    amountSat: bigint; feeSat: bigint; feeBps: number;
-    timestamp: number; builderId: string;
-  } {
-    return {
-      settlementId: req.id,
-      rail: req.rail,
-      tier: req.tier,
-      amountSat: req.amountSat,
-      feeSat: 0n,
-      feeBps: 0,
-      timestamp: Math.floor(Date.now() / 1000),
-      builderId: req.builderId,
-    };
-  }
 }
 
 // ── Settlement Rail Capabilities (per SETTLEMENT_RAILS.md) ──
@@ -238,7 +218,6 @@ export interface RailCapability {
   name: string;
   description: string;
   ready: boolean;         // Is the adapter production-ready?
-  hasFeeStructure: boolean;
   requiresAttestation: boolean;
 }
 
@@ -248,7 +227,6 @@ export const RAIL_CAPABILITIES: RailCapability[] = [
     name: "Statechain (Spark)",
     description: "Off-chain BTC settlement with 1-of-n trust — VTXO transfers for AI labor",
     ready: false,  // ProtocolUnsupported gate
-    hasFeeStructure: true,
     requiresAttestation: true,
   },
   {
@@ -256,7 +234,6 @@ export const RAIL_CAPABILITIES: RailCapability[] = [
     name: "sBTC Bridge",
     description: "sBTC peg lifecycle monitoring for settlement liquidity",
     ready: true,   // Gateway production
-    hasFeeStructure: true,
     requiresAttestation: false,
   },
   {
@@ -264,7 +241,6 @@ export const RAIL_CAPABILITIES: RailCapability[] = [
     name: "RGB Asset Protocol",
     description: "Contract-backed asset settlement, RGB-20/21 token registry",
     ready: false,  // rgb_stash.rs not wired (#228)
-    hasFeeStructure: true,
     requiresAttestation: true,
   },
   {
@@ -272,7 +248,6 @@ export const RAIL_CAPABILITIES: RailCapability[] = [
     name: "Babylon Staking",
     description: "BTC staking yield → market treasury diversification",
     ready: true,   // Gateway production
-    hasFeeStructure: true,
     requiresAttestation: false,
   },
   {
@@ -280,7 +255,6 @@ export const RAIL_CAPABILITIES: RailCapability[] = [
     name: "Fedimint Federation",
     description: "Federation-based community settlement pools",
     ready: true,   // Gateway production
-    hasFeeStructure: true,
     requiresAttestation: false,
   },
   {
@@ -288,7 +262,6 @@ export const RAIL_CAPABILITIES: RailCapability[] = [
     name: "Lightning (SRL-1)",
     description: "SRL-1 Lightning resilience for micro-settlement",
     ready: true,   // Nexus production
-    hasFeeStructure: true,
     requiresAttestation: false,
   },
   {
@@ -296,7 +269,6 @@ export const RAIL_CAPABILITIES: RailCapability[] = [
     name: "ALEX / Stacks",
     description: "sBTC/USDC pools for AI labor settlement, ALEX Launchpad",
     ready: true,   // Gateway production
-    hasFeeStructure: true,
     requiresAttestation: false,
   },
   {
@@ -304,7 +276,6 @@ export const RAIL_CAPABILITIES: RailCapability[] = [
     name: "EVM / ERC-8183",
     description: "Cross-chain ERC-8183 programmable escrow on EVM chains",
     ready: true,   // Gateway production
-    hasFeeStructure: true,
     requiresAttestation: false,
   },
 ];

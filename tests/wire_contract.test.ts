@@ -6,16 +6,6 @@ import { SettlementResultSchema } from "../src/wire_contract";
 const validSettlementResponse = {
   success: true,
   settlementId: "settle-1",
-  fee: {
-    settlementId: "settle-1",
-    rail: SettlementRail.Lightning,
-    tier: TrustTier.Expedient,
-    amountSat: "10000",
-    feeSat: "175",
-    feeBps: 175,
-    timestamp: 1,
-    builderId: "builder-1",
-  },
   rail: SettlementRail.Lightning,
 };
 
@@ -32,32 +22,6 @@ const jobCard: JobCard = {
 };
 
 describe("SettlementResultSchema (wire contract)", () => {
-  it("restores bigint monetary fields from the decimal-string wire format", () => {
-    const parsed = SettlementResultSchema.parse(validSettlementResponse);
-    expect(parsed.fee.amountSat).toBe(10_000n);
-    expect(parsed.fee.feeSat).toBe(175n);
-    expect(parsed.rail).toBe(SettlementRail.Lightning);
-  });
-
-  it("rejects a response missing the fee record", () => {
-    const { fee: _fee, ...rest } = validSettlementResponse;
-    expect(() => SettlementResultSchema.parse(rest)).toThrow();
-  });
-
-  it("rejects a negative or fractional amount string", () => {
-    const negative = {
-      ...validSettlementResponse,
-      fee: { ...validSettlementResponse.fee, amountSat: "-1" },
-    };
-    expect(() => SettlementResultSchema.parse(negative)).toThrow();
-
-    const fractional = {
-      ...validSettlementResponse,
-      fee: { ...validSettlementResponse.fee, feeSat: "1.5" },
-    };
-    expect(() => SettlementResultSchema.parse(fractional)).toThrow();
-  });
-
   it("rejects an unknown settlement rail (forged tier/rail)", () => {
     const forged = { ...validSettlementResponse, rail: "FORGED_RAIL" };
     expect(() => SettlementResultSchema.parse(forged)).toThrow();

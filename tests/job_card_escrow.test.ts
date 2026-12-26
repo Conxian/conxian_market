@@ -92,7 +92,7 @@ describe("JobCardEscrowEngine (Session 54 Candidate #6 & Session 65 Candidate #1
     expect(updated.submission?.outputHash).toBe("0xdeadbeef1234567890abcdef");
   });
 
-  it("should evaluate SLA, calculate fees, apply 80/10/10 yield split, and release funds", () => {
+  it("should evaluate SLA and release the full budget to the builder (no take)", () => {
     engine.createEscrow({
       jobId: "job-303",
       clientDid: "did:conxian:client:alpha",
@@ -113,23 +113,8 @@ describe("JobCardEscrowEngine (Session 54 Candidate #6 & Session 65 Candidate #1
 
     expect(release.status).toBe(EscrowState.Released);
     expect(release.grossBudgetSat).toBe(10_000_000n);
-    expect(release.product).toBe("matched_job");
-
-    // ADR-007: a job card is a matched job — 10% take, builder keeps 90%.
-    expect(release.feeSat).toBe(1_000_000n);
-    expect(release.netPayoutSat).toBe(9_000_000n);
-
-    expect(release.yieldSplit.builderSat).toBe(9_000_000n);
-    expect(release.yieldSplit.takeSat).toBe(1_000_000n);
-    expect(release.yieldSplit.operationsSat).toBe(500_000n);
-    expect(release.yieldSplit.foundersSat).toBe(300_000n);
-    expect(release.yieldSplit.ecosystemSat).toBe(200_000n);
-
-    // The full settlement plan routes the treasury leg (no dropped legs).
-    expect(release.settlementPlan.instructions.length).toBe(2);
-    expect(release.settlementPlan.vaultSweep.intakeSat).toBe(1_000_000n);
-    expect(release.settlementPlan.vaultSweep.operationsSat).toBe(500_000n);
-    expect(release.settlementPlan.effectiveProtocolTakeBps).toBe(1000); // 10%
+    // The builder receives the full budget; the service fee is billed out-of-band.
+    expect(release.netPayoutSat).toBe(10_000_000n);
 
     expect(release.m2mRoute.isNonCustodial).toBe(true);
     expect(release.m2mRoute.rail).toBe(SettlementRail.EvmErc8183);

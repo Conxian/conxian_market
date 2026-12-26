@@ -221,23 +221,19 @@ describe("MonitoringWatcher Engine", () => {
         lastActivityAt: now - 1 * oneHour,
         requiredTrustTier: TrustTier.Expedient,
         builderTrustTier: TrustTier.Managed,
-        expectedFeeSat: 1000n,
-        collectedFeeSat: 1000n,
       };
 
       const violations = watcher.auditJobCardSla(job, now);
       expect(violations).toHaveLength(0);
     });
 
-    it("audits JobCards and detects stale, breach, abandonment, trust tier, and fee shortfall violations", () => {
+    it("audits JobCards and detects stale, breach, abandonment, and trust tier violations", () => {
       const staleJob: JobCardSlaAuditInput = {
         jobId: "jc-stale-01",
         state: "Pending",
         createdAt: now - 30 * oneHour, // > 24h
         deadline: now + 10 * oneHour,
         requiredTrustTier: TrustTier.Expedient,
-        expectedFeeSat: 1000n,
-        collectedFeeSat: 0n,
       };
 
       const breachJob: JobCardSlaAuditInput = {
@@ -247,8 +243,6 @@ describe("MonitoringWatcher Engine", () => {
         deadline: now - 2 * oneHour, // deadline passed
         lastActivityAt: now - 1 * oneHour,
         requiredTrustTier: TrustTier.Expedient,
-        expectedFeeSat: 1000n,
-        collectedFeeSat: 0n,
       };
 
       const abandonedJob: JobCardSlaAuditInput = {
@@ -258,8 +252,6 @@ describe("MonitoringWatcher Engine", () => {
         deadline: now + 10 * oneHour,
         lastActivityAt: now - 50 * oneHour, // idle > 48h
         requiredTrustTier: TrustTier.Expedient,
-        expectedFeeSat: 1000n,
-        collectedFeeSat: 0n,
       };
 
       const tierViolationJob: JobCardSlaAuditInput = {
@@ -269,25 +261,12 @@ describe("MonitoringWatcher Engine", () => {
         deadline: now + 10 * oneHour,
         requiredTrustTier: TrustTier.Strict,
         builderTrustTier: TrustTier.Expedient, // builder tier < required tier
-        expectedFeeSat: 1000n,
-        collectedFeeSat: 0n,
-      };
-
-      const feeShortfallJob: JobCardSlaAuditInput = {
-        jobId: "jc-fee-01",
-        state: "Completed",
-        createdAt: now - 5 * oneHour,
-        deadline: now + 5 * oneHour,
-        requiredTrustTier: TrustTier.Expedient,
-        expectedFeeSat: 1000n,
-        collectedFeeSat: 500n, // collected < expected
       };
 
       expect(watcher.auditJobCardSla(staleJob, now)[0].kind).toBe("stale_jobcard");
       expect(watcher.auditJobCardSla(breachJob, now)[0].kind).toBe("sla_breach");
       expect(watcher.auditJobCardSla(abandonedJob, now)[0].kind).toBe("builder_abandonment");
       expect(watcher.auditJobCardSla(tierViolationJob, now)[0].kind).toBe("trust_tier_violation");
-      expect(watcher.auditJobCardSla(feeShortfallJob, now)[0].kind).toBe("fee_shortfall");
     });
 
     it("evaluates aggregate SLA health and returns RED when breaches occur", () => {
@@ -300,8 +279,6 @@ describe("MonitoringWatcher Engine", () => {
             createdAt: now - 5 * oneHour,
             deadline: now - 1 * oneHour, // breach
             requiredTrustTier: TrustTier.Expedient,
-            expectedFeeSat: 1000n,
-            collectedFeeSat: 0n,
           },
           {
             jobId: "jc-002",
@@ -309,8 +286,6 @@ describe("MonitoringWatcher Engine", () => {
             createdAt: now - 2 * oneHour,
             deadline: now + 5 * oneHour,
             requiredTrustTier: TrustTier.Expedient,
-            expectedFeeSat: 1000n,
-            collectedFeeSat: 0n,
           },
         ],
       };
@@ -353,8 +328,6 @@ describe("MonitoringWatcher Engine", () => {
               createdAt: now - 2 * oneHour,
               deadline: now + 5 * oneHour,
               requiredTrustTier: TrustTier.Expedient,
-              expectedFeeSat: 1000n,
-              collectedFeeSat: 1000n,
             },
           ],
         },

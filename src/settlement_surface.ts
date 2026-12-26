@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conxian Labs (Pty) Ltd
 //
 // Settlement surface of the Conxian Market package: settlement orchestration,
-// escrow, protocol-fee enforcement, trust-tier gating, and the x402 / MCP-402 /
+// non-custodial escrow, trust-tier gating, and the x402 / MCP-402 /
 // MPP / Lightning rails. Every module here links the AGPL enforcement path, so
 // the whole surface is AGPL-3.0-or-later (see LICENSING.md).
 //
@@ -11,23 +11,6 @@
 
 export { SettlementOrchestrator } from "./settlement.js";
 export type { SettlementProofVerificationResult } from "./settlement.js";
-export {
-  generateMonthlyTreasuryReport,
-  renderTreasuryDashboard,
-  RUNWAY_THRESHOLDS,
-  DAILY_VOLUME_THRESHOLDS,
-  MONTHLY_REVENUE_THRESHOLDS,
-  STABLECOIN_PCT_THRESHOLDS,
-  FEE_DISTRIBUTION_TARGETS,
-} from "./treasury_report.js";
-export type {
-  TreasuryReport,
-  TreasuryReportInput,
-  HealthIndicator,
-  AllocationStatus,
-  FeeDistributionSummary,
-  ThresholdBand,
-} from "./treasury_report.js";
 export { TrustTierMiddleware, TrustTierLifecycleEngine, SLA_TEMPLATES, RAIL_ROUTING_MATRIX } from "../packages/market-settlement/src/trust_tier_middleware.js";
 export type {
   TrustTierHeaders,
@@ -43,32 +26,6 @@ export type {
   AuthenticateOptions,
   AuthenticateResult,
 } from "../packages/market-settlement/src/trust_tier_middleware.js";
-export { BosYieldSplitter } from "../packages/market-settlement/src/bos_yield_splitter.js";
-export type {
-  YieldSplit,
-  RealtimeYieldSplitValidation,
-  ProtocolFeeDistribution,
-  FounderVestingInput,
-  FounderVestingResult,
-  InferencePolicyInput,
-  InferencePolicyResult,
-} from "../packages/market-settlement/src/bos_yield_splitter.js";
-export {
-  classifyFeeProduct,
-  resolveFeeProduct,
-  hasMarketplaceSignal,
-  splitPlatformTake,
-  computeProductTake,
-  MATCHED_JOB_TAKE_BPS,
-  TAKE_SPLIT_BPS,
-} from "./fee_product.js";
-export type {
-  FeeProduct,
-  ProductSignals,
-  ProductTake,
-  ProductTakeInput,
-  PlatformTakeSplit,
-} from "./fee_product.js";
 export { JobCardEscrowEngine, EscrowState } from "../packages/market-settlement/src/job_card_escrow.js";
 export type {
   EscrowCreationParams,
@@ -110,7 +67,7 @@ export { Mcp402Facade } from "./mcp_402.js";
 export type { McpToolCall, Mcp402PaymentGateResult } from "./mcp_402.js";
 export {
   MPP_BRIDGE_PROFILE, MPP_HEADERS, MPP_AUTH_SCHEME, MPP_MAX_BYTES, MPP_INTENTS,
-  mppIntentToProduct, MppRequestSchema, MppCredentialSchema, MppReceiptSchema,
+  MppRequestSchema, MppCredentialSchema, MppReceiptSchema,
   parseMppChallengeHeader, encodeMppChallengeHeader, decodeMppRequest,
   parseMppCredential, encodeMppCredentialHeader, parseMppReceipt, encodeMppReceiptHeader,
   MppBridge, buildMppReceipt,
@@ -120,18 +77,6 @@ export type {
   MppChargeContext, MppBridgeResult, MppBridgeOptions,
 } from "./mpp_bridge.js";
 export { ConxianMarketSDK } from "./sdk_bridge.js";
-export { buildProtocolFeeSettlement, planTreasuryUtilisation, TREASURY_PURPOSES } from "../packages/market-settlement/src/protocol_fee_settlement.js";
-export type {
-  FeeSettlementConfig,
-  FeeSettlementInput,
-  ProtocolFeeSettlementPlan,
-  RolePrincipal,
-  SettlementInstruction,
-  SettlementRole,
-  TreasuryUtilisationLine,
-  TreasuryUtilisationPlan,
-  VaultSweepPlan,
-} from "../packages/market-settlement/src/protocol_fee_settlement.js";
 
 // The AGPL surface also re-exports the MIT adoption core, so a single import
 // gives a settlement host everything it needs. The core files stay MIT.

@@ -1,19 +1,59 @@
 /**
- * Conxian Market: TrustTier Pricing, Routing & Lifecycle Middleware.
+ * Conxian Market: TrustTier Routing & Lifecycle Middleware.
  *
- * Implements the 4-stage pipeline specified in docs/knowledge_base/trust_tier_pricing.md:
+ * Implements the pipeline specified in docs/knowledge_base/trust_tier_pricing.md:
  * 1. Tier Detector: Evaluates attestation/proof headers and degrades tier for P0 gaps.
- * 2. Fee Calculator: Calculates tier-based fee schedule and the two-product take split (50/30/20 on the take).
- * 3. SLA Enforcer: Selects SLA template guarantees and penalties for the detected tier.
- * 4. Rail Router: Selects optimal settlement rail and formats wire headers.
- * 5. Lifecycle Engine: Evaluates tier upgrade thresholds (Reputation >= 40, 70, 90) and downgrade triggers.
+ * 2. SLA Enforcer: Selects SLA template guarantees and penalties for the detected tier.
+ * 3. Rail Router: Selects optimal settlement rail and formats wire headers.
+ * 4. Lifecycle Engine: Evaluates tier upgrade thresholds (Reputation >= 40, 70, 90) and downgrade triggers.
  */
 
 import type { FeatureFlags, SettlementRail, TrustTier } from "../../../src/core_types.js";
 import { DEFAULT_FEATURE_FLAGS, TrustTier as Tier, SettlementRail as Rail } from "../../../src/core_types.js";
-import { calculateRailFee, FeeResult, selectRail, RailPreference } from "../../../src/fee_calculator.js";
 import { degradeTierForP0Gaps, detectTrustTierStatic } from "../../../src/verification.js";
 import { bearerFromHeader, type MachineTokenAuthority, type VerifyFailure } from "../../../src/m2m_auth.js";
+
+/** Rail-selection preference (non-custodial routing only). */
+export interface RailPreference {
+  costSensitivity?: "low" | "medium" | "high";
+  speedSensitivity?: "low" | "medium" | "high";
+  privacyRequirement?: boolean;
+}
+
+/** Select an optimal settlement rail based on tier and user preferences. */
+export function selectRail(
+  tier: TrustTier,
+  pref: RailPreference = {},
+): SettlementRail | null {
+  if (tier === Tier.ObserverOnly) return null;
+
+  // Privacy-required → RGB > Statechain > Lightning
+  if (pref.privacyRequirement) {
+    if (tier === Tier.Strict || tier === Tier.Managed) return Rail.Rgb;
+    return Rail.Lightning;
+  }
+
+  // High speed sensitivity → Lightning > Statechain > Fedimint
+  if (pref.speedSensitivity === "high") {
+    return Rail.Lightning;
+  }
+
+  // High cost sensitivity → Lightning (cheapest floor) > RGB > Fedimint
+  if (pref.costSensitivity === "high") {
+    return Rail.Lightning;
+  }
+
+  // Default rail by tier
+  switch (tier) {
+    case Tier.Strict:
+    case Tier.Managed:
+      return Rail.Sbtc;
+    case Tier.Expedient:
+      return Rail.Lightning;
+    default:
+      return null;
+  }
+}
 
 // ── Pipeline Interfaces ──
 
@@ -75,8 +115,6 @@ export interface SlaTemplate {
 export interface PipelineWireHeaders {
   "x-conxian-tier": string;
   "x-conxian-rail": string;
-  "x-conxian-fee-bps": string;
-  "x-conxian-fee-sat": string;
   "x-conxian-sla-tier": string;
   "x-conxian-p0-degraded": string;
 }
@@ -85,7 +123,6 @@ export interface TrustTierPipelineResult {
   detectedTier: TrustTier;
   effectiveTier: TrustTier;
   isDegradedForP0: boolean;
-  fee: FeeResult;
   slaTemplate: SlaTemplate;
   selectedRail: SettlementRail | null;
   availableRails: SettlementRail[];
@@ -488,7 +525,7 @@ export class TrustTierMiddleware {
   }
 
   /**
-   * Run the full 4-stage pricing and routing pipeline.
+   * Run the full routing and lifecycle pipeline (no take/pricing stage).
    */
   executePipeline(request: TrustTierPipelineRequest): TrustTierPipelineResult {
     // Stage 1: Tier Detection & P0 Degradation
@@ -509,35 +546,13 @@ export class TrustTierMiddleware {
       }
     }
 
-    // Stage 3: Fee Calculation & two-product take split (50/30/20 on the take)
-    let fee: FeeResult;
-    if (effectiveTier === Tier.ObserverOnly) {
-      fee = {
-        tier: Tier.ObserverOnly,
-        rail: Rail.Lightning,
-        amountSat: request.amountSat,
-        feeSat: 0n,
-        feeBps: 0,
-        distribution: {
-          operationsSat: 0n,
-          foundersSat: 0n,
-          ecosystemSat: 0n,
-        },
-      };
-    } else {
-      const targetRail = selectedRail ?? Rail.Lightning;
-      fee = calculateRailFee(request.amountSat, effectiveTier, targetRail);
-    }
-
-    // Stage 4: SLA Template Resolution
+    // Stage 3: SLA Template Resolution
     const slaTemplate = SLA_TEMPLATES[effectiveTier];
 
-    // Stage 5: Protocol Wire Headers
+    // Stage 4: Wire Headers
     const wireHeaders: PipelineWireHeaders = {
       "x-conxian-tier": effectiveTier,
       "x-conxian-rail": selectedRail ?? "NONE",
-      "x-conxian-fee-bps": String(fee.feeBps),
-      "x-conxian-fee-sat": fee.feeSat.toString(),
       "x-conxian-sla-tier": slaTemplate.tier,
       "x-conxian-p0-degraded": isDegradedForP0 ? "true" : "false",
     };
@@ -546,7 +561,6 @@ export class TrustTierMiddleware {
       detectedTier,
       effectiveTier,
       isDegradedForP0,
-      fee,
       slaTemplate,
       selectedRail,
       availableRails,
