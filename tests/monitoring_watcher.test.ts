@@ -10,7 +10,7 @@ import {
   type TreasuryRunwayInput,
   type JobCardSlaAuditInput,
   type SlaHealthInput,
-} from "../src/index";
+} from "../src/settlement_surface.js";
 
 describe("MonitoringWatcher Engine", () => {
   const watcher = new MonitoringWatcher();

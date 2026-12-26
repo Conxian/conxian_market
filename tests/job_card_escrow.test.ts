@@ -6,7 +6,7 @@ import {
   TrustTier,
   SettlementRail,
   ConxianMarketSDK,
-} from "../src/index.js";
+} from "../src/settlement_surface.js";
 
 describe("JobCardEscrowEngine (Session 54 Candidate #6 & Session 65 Candidate #1)", () => {
   let engine: JobCardEscrowEngine;

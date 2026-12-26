@@ -31,8 +31,6 @@ export { SettlementResultSchema, ProtocolFeeRecordSchema, M2MSettlementResponseS
 export type { ValidatedSettlementResult } from "./wire_contract.js";
 export { GatewayVerifier, UniversalVerificationAdapter, detectTrustTierStatic, degradeTierForP0Gaps } from "./verification.js";
 export type { AttestationCapabilities } from "./verification.js";
-export { SettlementOrchestrator } from "./settlement.js";
-export type { SettlementProofVerificationResult } from "./settlement.js";
 export { SlaEngine, DEFAULT_SLA_RULESET, URGENCY_PRICING_TABLE } from "./sla_engine.js";
 export type {
   GapCard,
@@ -44,23 +42,6 @@ export type {
   GapCardAutoResolutionResult,
 } from "./sla_engine.js";
 export { MonitoringWatcher, DEFAULT_TARGET_ALLOCATION } from "./monitoring_watcher.js";
-export {
-  generateMonthlyTreasuryReport,
-  renderTreasuryDashboard,
-  RUNWAY_THRESHOLDS,
-  DAILY_VOLUME_THRESHOLDS,
-  MONTHLY_REVENUE_THRESHOLDS,
-  STABLECOIN_PCT_THRESHOLDS,
-  FEE_DISTRIBUTION_TARGETS,
-} from "./treasury_report.js";
-export type {
-  TreasuryReport,
-  TreasuryReportInput,
-  HealthIndicator,
-  AllocationStatus,
-  FeeDistributionSummary,
-  ThresholdBand,
-} from "./treasury_report.js";
 export type {
   HealthStatus,
   SbtcHealthInput,
@@ -79,49 +60,8 @@ export type {
   SlaHealthResult,
   UnifiedHealthSnapshot,
 } from "./monitoring_watcher.js";
-export { TrustTierMiddleware, TrustTierLifecycleEngine, SLA_TEMPLATES, RAIL_ROUTING_MATRIX } from "../packages/market-settlement/src/trust_tier_middleware.js";
-export type {
-  TrustTierHeaders,
-  TrustTierPipelineRequest,
-  TrustTierPipelineResult,
-  SlaTemplate,
-  PipelineWireHeaders,
-  TierUpgradeRequest,
-  TierUpgradeResult,
-  TierDowngradeRequest,
-  TierDowngradeResult,
-  TierTransitionStatus,
-  AuthenticateOptions,
-  AuthenticateResult,
-} from "../packages/market-settlement/src/trust_tier_middleware.js";
-export { BosYieldSplitter } from "../packages/market-settlement/src/bos_yield_splitter.js";
-export type {
-  YieldSplit,
-  RealtimeYieldSplitValidation,
-  ProtocolFeeDistribution,
-  FounderVestingInput,
-  FounderVestingResult,
-  InferencePolicyInput,
-  InferencePolicyResult,
-} from "../packages/market-settlement/src/bos_yield_splitter.js";
 
 // Two-product rate model (ADR-007): rail vs matched job, one split rule.
-export {
-  classifyFeeProduct,
-  resolveFeeProduct,
-  hasMarketplaceSignal,
-  splitPlatformTake,
-  computeProductTake,
-  MATCHED_JOB_TAKE_BPS,
-  TAKE_SPLIT_BPS,
-} from "./fee_product.js";
-export type {
-  FeeProduct,
-  ProductSignals,
-  ProductTake,
-  ProductTakeInput,
-  PlatformTakeSplit,
-} from "./fee_product.js";
 export { ALEX_MAINNET_VAULT, MarketAgnosticRouter } from "./market_agnostic_router.js";
 export type {
   NonCustodialSettlementRequest,
@@ -135,43 +75,6 @@ export type {
   DirectContractRouteResult,
   RouterOptions,
 } from "./market_agnostic_router.js";
-export { JobCardEscrowEngine, EscrowState } from "../packages/market-settlement/src/job_card_escrow.js";
-export type {
-  EscrowCreationParams,
-  JobOutputSubmission,
-  EscrowReleaseResult,
-  EscrowRefundResult,
-  EscrowReconciliationResult,
-  EscrowRecord,
-} from "../packages/market-settlement/src/job_card_escrow.js";
-export {
-  X402_SCHEME,
-  X402_CURRENCY,
-  jobCardToDemand,
-  jobCardToMultiRailDemands,
-  verifyPaymentReceipt,
-  verifyPaymentReceiptWithAttestation,
-  createTrustProofArtifact,
-  toEscrowParams,
-  X402EscrowGateway,
-} from "./x402_facade.js";
-export type {
-  X402PaymentDemand,
-  X402PaymentReceipt,
-  X402TrustProofArtifact,
-  X402AttestationVerificationResult,
-} from "./x402_facade.js";
-export {
-  HttpLightningPaymentVerifier,
-  verifyLightningPayment,
-  managedSubscriptionDemand,
-} from "./lightning_payment.js";
-export type {
-  LightningInvoiceStatus,
-  LightningPaymentVerifier,
-  LightningPaymentVerification,
-  ManagedSubscriptionPlan,
-} from "./lightning_payment.js";
 export { AgentRegistry, agentCardDigest } from "./agent_registry.js";
 export type {
   AgentCard,
@@ -180,21 +83,7 @@ export type {
   AgentReputationRecord,
   AgentRegistryEntry,
 } from "./agent_registry.js";
-export { Mcp402Facade } from "./mcp_402.js";
-export type { McpToolCall, Mcp402PaymentGateResult } from "./mcp_402.js";
-export {
-  MPP_BRIDGE_PROFILE, MPP_HEADERS, MPP_AUTH_SCHEME, MPP_MAX_BYTES, MPP_INTENTS,
-  mppIntentToProduct, MppRequestSchema, MppCredentialSchema, MppReceiptSchema,
-  parseMppChallengeHeader, encodeMppChallengeHeader, decodeMppRequest,
-  parseMppCredential, encodeMppCredentialHeader, parseMppReceipt, encodeMppReceiptHeader,
-  MppBridge, buildMppReceipt,
-} from "./mpp_bridge.js";
-export type {
-  MppIntent, MppRequest, MppChallenge, MppCredential, MppReceipt,
-  MppChargeContext, MppBridgeResult, MppBridgeOptions,
-} from "./mpp_bridge.js";
 export { MultiDimensionalScoringEngine } from "./multi_dimensional_scoring.js";
-export { ConxianMarketSDK } from "./sdk_bridge.js";
 
 export { ClientInstallerEngine } from "./client_onboarding.js";
 export type {
@@ -306,18 +195,6 @@ export {
 export type { OrgM2mConfig, OrgM2mResult, OrgM2mFailure } from "./org_m2m.js";
 
 // Protocol fee settlement planning (TREASURY-VAULT routing + 50/30/20 sweep)
-export { buildProtocolFeeSettlement, planTreasuryUtilisation, TREASURY_PURPOSES } from "../packages/market-settlement/src/protocol_fee_settlement.js";
-export type {
-  FeeSettlementConfig,
-  FeeSettlementInput,
-  ProtocolFeeSettlementPlan,
-  RolePrincipal,
-  SettlementInstruction,
-  SettlementRole,
-  TreasuryUtilisationLine,
-  TreasuryUtilisationPlan,
-  VaultSweepPlan,
-} from "../packages/market-settlement/src/protocol_fee_settlement.js";
 export {
   buildRevenueShareAssignment,
   assignmentProgress,
@@ -329,3 +206,26 @@ export type {
   AssignedLeg,
   AssignmentBucket,
 } from "./revenue_share_assignment.js";
+
+// Unified logistics surface (provider-neutral quote/book/track/cancel; no custody)
+export {
+  LOGISTICS_SURFACE_PROFILE,
+  DEFAULT_LOGISTICS_QUOTE_TTL_MS,
+  DEFAULT_LOGISTICS_MAX_QUOTES,
+  DEFAULT_LOGISTICS_MAX_SHIPMENTS,
+  LOGISTICS_MAX_IDENTIFIER_BYTES,
+  LOGISTICS_MAX_TEXT_BYTES,
+  SHIPMENT_STATUSES,
+  LogisticsSurface,
+} from "./logistics_surface.js";
+export type {
+  LogisticsProvider,
+  LogisticsQuote,
+  LogisticsQuoteRequest,
+  LogisticsSurfaceOptions,
+  Parcel,
+  PostalAddress,
+  Shipment,
+  ShipmentStatus,
+  TrackingEvent,
+} from "./logistics_surface.js";

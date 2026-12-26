@@ -1,10 +1,22 @@
 {
   "name": "@conxian/market-settlement",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "AGPL-3.0-or-later fee enforcement, escrow orchestration, protocol-fee accumulation and TrustTier gating for Conxian Market. Not the permissive SDK.",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "main": "./dist/index.js",
-  "types": "./dist/index.d.ts"
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist/",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
 }

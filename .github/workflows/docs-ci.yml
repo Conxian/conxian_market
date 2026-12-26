@@ -142,3 +142,11 @@ jobs:
               sys.exit(1)
           print("✅ No sensitive or generated paths are tracked")
           PY
+
+  index:
+    name: Docs Index Current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - name: Verify docs/INDEX.md is current
+        run: python3 scripts/docs_hygiene.py
