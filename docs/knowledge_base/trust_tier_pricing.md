@@ -1,5 +1,12 @@
 # Conxian Market: TrustTier Pricing Middleware
 
+> **Classification note (2026-12-25).** This document stays public, and the reason is worth recording:
+> the fee and tier logic it describes is implemented in public code
+> (`packages/market-settlement/src/trust_tier_middleware.ts`, `protocol_fee_settlement.ts`,
+> `job_card_escrow.ts`). Moving the description while shipping the implementation would be theatre, not
+> confidentiality. What is genuinely RESTRICTED — funding strategy, burn and break-even — has been
+> relocated to `Conxian/.github-private` (see `Conxian/.github-private#100`).
+
 > ⚠️ **SUPERSEDED (2026-11-14, ADR-007).** The fee/revenue model in this document is
 > **historical**. The accepted model is **two products** — rail (ADR-005 dynamic rate)
 > and matched job (**10% take, builder keeps 90%**) — under **one 50/30/20 split rule on

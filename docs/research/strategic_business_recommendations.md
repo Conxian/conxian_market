@@ -14,7 +14,7 @@ Based on the organizational audit (Linear), our immediate priority is fixing the
 
 ## 3. Revenue Areas: The "Productive AI" Marketplace
 Leverage the "China Affect" by building modules for the "Real Economy":
-- **Industrial Logistics Swarm:** Agents that manage supply chain data using the "Nexus" adapters.
+- **Industrial Logistics Swarm:** Agents that manage supply chain data using the "Nexus" adapters. *Evidence note (2026-12-20): no ERP/EDI logistics adapter exists in nexus yet (nexus #961); the market `LogisticsSurface` (#547/#548) is the first booking primitive. This is a target, not a shipped integration.*
 - **ZK-Compliant Auditor:** Capitalize on the "Institutional Rails" vision to provide low-cost, high-trust financial oversight.
 - **The "Builder SDK":** Monetize the *platform* by providing the tools (CON-1440) for others to build and sell agents.
 

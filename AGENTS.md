@@ -26,7 +26,7 @@
 Research chain (in order):
 0. `docs/adr/ADR_001_FEE_MODEL.md` — **AUTHORITATIVE** — Fee basis, percentages, custody, exposure caps, pause/exit
 0a. `docs/research/ECOSYSTEM_GRAPH.md` — **Full ecosystem map** — 16 repos, 55 issues, 5-phase roadmap
-1. `docs/research/FUNDING_AND_ECONOMICS.md` — Fee model, revenue streams, break-even
+1. ~~`docs/research/FUNDING_AND_ECONOMICS.md`~~ — **relocated to the private governance repository.** Burn, break-even and funding strategy are RESTRICTED; the fee model itself remains public in `docs/adr/ADR_001_FEE_MODEL.md` (authoritative) and in code (`packages/market-settlement/src/protocol_fee_settlement.ts`)
 2. `docs/research/SETTLEMENT_RAILS.md` — 8 rails defined, 6 ready (`RAIL_CAPABILITIES[].ready`)
 3. `docs/research/FULL_SYSTEM_ARCHITECTURE.md` — Integration map, 17 modules
 4. `docs/research/MARKET_UNIFIED_POSITIONING.md` — Enhancement matrix, gap closure

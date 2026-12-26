@@ -5,7 +5,7 @@ import {
   TrustTier,
   SettlementRail,
   ClientOnboardingConfig,
-} from "../src";
+} from "../src/settlement_surface.js";
 
 describe("B2B Enterprise Client Onboarding SLA Diagnostics Engine", () => {
   const validConfig: ClientOnboardingConfig = {
