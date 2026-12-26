@@ -230,10 +230,6 @@ export function resolveIssueFallback(
 export function scoreBusinessOpportunity(
   input: BusinessOpportunityInput
 ): BusinessOpportunityScorecard {
-  const projectedAnnualRevenueUsd = Math.round(
-    input.estimatedTamUsd * (input.feeCapturePct / 100)
-  );
-
   // Score components
   // TAM score: max at $50M
   const tamScore = Math.min(100, (input.estimatedTamUsd / 50000000) * 100);
@@ -256,7 +252,6 @@ export function scoreBusinessOpportunity(
     title: input.title,
     targetRail: input.targetRail,
     overallOpportunityScore: overallScore,
-    projectedAnnualRevenueUsd,
     feasibilityTier,
     evaluatedAtIso: new Date().toISOString(),
   };

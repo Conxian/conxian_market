@@ -17,10 +17,8 @@
  * adds card rails and three intents (`charge`, `session`, `subscription`).
  *
  * This bridge **parses and validates wire shape only** — it never verifies a
- * signature, moves funds, or settles. A `charge`/`session` intent maps to a raw
- * rail call (ADR-005 dynamic fee); a `subscription` intent is priced
- * fail-closed at the matched-job take until the D-6 decision (#1343) lands.
- * Authorization reuses `verifyPaymentReceipt` and a `ReplayGuard`.
+ * signature, moves funds, or settles. All intents map to a raw non-custodial
+ * rail call; authorization reuses `verifyPaymentReceipt` and a `ReplayGuard`.
  *
  * Refs: docs/adr/ADR_008_MPP_BRIDGE.md, docs/research/X402_MPP_ECOSYSTEM_2026.md
  */
@@ -34,7 +32,6 @@ import {
   type X402PaymentReceipt,
 } from "./x402_facade.js";
 import { ReplayGuard } from "./replay_guard.js";
-import type { FeeProduct } from "./fee_product.js";
 
 export const MPP_BRIDGE_PROFILE = "conxian-mpp-bridge/1" as const;
 /** Wire fields this bridge understands. */
@@ -50,15 +47,6 @@ export const MPP_MAX_BYTES = 16_384;
 /** The three MPP intents. */
 export type MppIntent = "charge" | "session" | "subscription";
 export const MPP_INTENTS = ["charge", "session", "subscription"] as const;
-
-/**
- * Intent → ADR-007 product. `charge`/`session` are raw rail calls; a
- * `subscription` is priced fail-closed at the matched-job take until #1343
- * (D-6 recurring revenue) decides the recurring surface's rate.
- */
-export function mppIntentToProduct(intent: MppIntent): FeeProduct {
-  return intent === "subscription" ? "matched_job" : "rail";
-}
 
 // ── bounded, canonical base64url JSON ────────────────────────────────────────
 
@@ -312,8 +300,6 @@ export interface MppChargeContext {
 
 export interface MppBridgeResult {
   authorized: boolean;
-  /** ADR-007 product this intent is priced under. */
-  product: FeeProduct;
   demand: X402PaymentDemand;
   reason?: string;
 }
@@ -345,9 +331,8 @@ export class MppBridge {
    * `authorized: false` with a reason on any mismatch, expiry, or replay.
    */
   authorize(challenge: MppChallenge, credential: MppCredential, ctx: MppChargeContext): MppBridgeResult {
-    const product = mppIntentToProduct(challenge.intent);
     const demand = jobCardToDemand(ctx.job, ctx.rail);
-    const deny = (reason: string): MppBridgeResult => ({ authorized: false, product, demand, reason });
+    const deny = (reason: string): MppBridgeResult => ({ authorized: false, demand, reason });
 
     // 1. The credential must echo the exact challenge terms.
     const echo = credential.challenge;
@@ -387,7 +372,7 @@ export class MppBridge {
       return deny("challenge credential already consumed");
     }
 
-    return { authorized: true, product, demand };
+    return { authorized: true, demand };
   }
 }
 

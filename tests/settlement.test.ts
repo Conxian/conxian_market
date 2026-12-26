@@ -84,16 +84,6 @@ describe("settlement", () => {
           send(200, {
             success: true,
             settlementId: card.id,
-            fee: {
-              settlementId: card.id,
-              rail: card.rail,
-              tier: card.tier,
-              amountSat: card.bountySat,
-              feeSat: "175",
-              feeBps: 175,
-              timestamp: 1000,
-              builderId: card.builderId,
-            },
             rail: card.rail,
           });
           return;
@@ -207,8 +197,6 @@ describe("settlement", () => {
       });
 
       expect(res.success).toBe(true);
-      expect(res.fee.amountSat).toBe(10_000n);
-      expect(res.fee.feeSat).toBe(175n);
       const settlementRequest = requests.find((r) => r.url === "/v1/settlement/job-card");
       expect(settlementRequest).toBeDefined();
       const card = JSON.parse(settlementRequest?.body ?? "{}") as {

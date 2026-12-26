@@ -1,6 +1,6 @@
 # Conxian Market SDK (`@conxian/market-sdk`)
 
-> **Decisions and operations are indexed:** see [`docs/INDEX.md`](docs/INDEX.md) for the ADRs (fee level, fee destination, MPP bridge), the knowledge base, and the research notes. Start with `docs/adr/` to see what was decided and why.
+> **Decisions and operations are indexed:** see [`docs/INDEX.md`](docs/INDEX.md) for the ADRs (MPP bridge, service-fee model), the knowledge base, and the research notes. Start with `docs/adr/` to see what was decided and why.
 
 > **Client contracts, local planning and commerce integration for autonomous agents**
 > **Source version:** 0.3.0 | **Qualification:** operation-specific provider and release evidence required
@@ -45,7 +45,7 @@ The Marketplace SDK is intentionally designed to consume the Conxian org stack a
 | **conxian-nexus** | **Registration diagnostic contract** | [src/provider_discovery.ts](src/provider_discovery.ts) | Read-only registrations; no qualified operation or provider health inferred. |
 | **conxius-enclave-sdk** | **External security boundary** | [src/verification.ts](src/verification.ts) & [src/x402_facade.ts](src/x402_facade.ts) | Cryptographic/provider verification belongs to qualified services; this JavaScript package does not load the Rust SDK. |
 | **conxius-platform** | **Control Plane** | Org docs & roadmap | CI/CD automation and release rulesets. |
-| **conxian-business** | **Governance Boundary** | [src/bos_yield_splitter.ts](src/bos_yield_splitter.ts) | Commercial packaging doctrine (matched-job 90/10 take with a 50/30/20 split of the take, founder vesting, treasury timelock). Fee *rate* lives in `fee_calculator.ts`. |
+| **conxian-business** | **Governance Boundary** | [packages/market-settlement/src/job_card_escrow.ts](packages/market-settlement/src/job_card_escrow.ts) | Commercial packaging doctrine (non-custodial settlement SDK + out-of-band service fee; no take, no custody). |
 
 ---
 
@@ -56,31 +56,27 @@ The following catalog describes source interfaces. It is not a count of qualifie
 1. **Control Model (`verification.ts`)**: TrustTier detection & P0 gap degradation.
 2. **CJCS Escrow (`gateway_client.ts`)**: Programmable Job Card settlement & escrow.
 3. **Attestation Verifier (`verification.ts`)**: TEE (Nitro/KeyMint) & ZK proof validation via Nexus/Gateway.
-4. **Fee Calculator & Revenue Model (`fee_calculator.ts`)**: Tier-based pricing, discounts & revenue projections.
-5. **Settlement Orchestration (`settlement.ts`)**: Multi-rail settlement execution across 8+ rails.
-6. **Autonomous SLA Engine (`sla_engine.ts`)**: Automated job card evaluation, delay penalties, gap cards & builder reputation.
-7. **Telemetry & Treasury Watcher (`monitoring_watcher.ts`)**: sBTC peg health, Fedimint mints, Babylon staking & 12-month runway calculator.
-8. **TrustTier Middleware (`trust_tier_middleware.ts`)**: 4-stage pricing pipeline, SLA template resolution & wire headers.
-9. **BOS Yield Splitter (`bos_yield_splitter.ts`)**: two-product take split (matched-job 90/10 take, 50/30/20 on the take), founder vesting, treasury multi-sig timelock & Thin Orchestrator BYOK guard. (Protocol fee *rate* is not here — it is in `fee_calculator.ts`, ADR-005.)
-10. **Market-Agnostic Router (`market_agnostic_router.ts`)**: Zero-custody validation, BYO DeFi protocol adapter resolution, M2M MCP routing & deprecation advisory.
-11. **Job Card Escrow Engine (`job_card_escrow.ts`)**: in-memory escrow creation, submission, release, dispute/refund and reconciliation models.
-12. **Legacy payment facade (`x402_facade.ts`)**: sats/payment-pointer correlation and attestation client calls; local hashes and bookkeeping are not payment or locked-funds evidence.
-13. **Client Installation Engine (`client_onboarding.ts`)**: configuration validation and local plans; provisioning remains incomplete without independent evidence.
-14. **Provider Discovery (`provider_discovery.ts`)**: bounded read-only Gateway/Nexus registration contracts.
-15. **x402 v2 Wire Profile (`x402_v2_wire.ts`)**: explicit HTTP/MCP codecs and structural schemas; payment and signature verification are separate.
-16. **Organization M2M Verifier (`org_m2m.ts`)**: verifies the organization's short-lived scoped service JWTs (the same contract `conxius-platform` issues and `conxian-gateway` verifies) — exact `alg`/`typ`/`kid`, required claims, bounded TTL/skew, per-service scope ceiling; fail-closed. This is the org standard; it does not issue tokens.
-17. **Market-internal M2M issuer (`m2m_auth.ts`)**: market-internal service credential (OAuth2 client-credentials, HS256 + EdDSA, keyset rotation, JWKS document). **Not** the org standard — use `org_m2m.ts` to accept the organization's tokens.
+4. **Settlement Orchestration (`settlement.ts`)**: Multi-rail settlement execution across 8+ rails.
+5. **Autonomous SLA Engine (`sla_engine.ts`)**: Automated job card evaluation, delay penalties, gap cards & builder reputation.
+6. **Telemetry & Treasury Watcher (`monitoring_watcher.ts`)**: sBTC peg health, Fedimint mints, Babylon staking & 12-month runway calculator.
+7. **TrustTier Middleware (`trust_tier_middleware.ts`)**: 4-stage routing pipeline, SLA template resolution & wire headers.
+8. **Market-Agnostic Router (`market_agnostic_router.ts`)**: Zero-custody validation, BYO DeFi protocol adapter resolution, M2M MCP routing & deprecation advisory.
+9. **Job Card Escrow Engine (`job_card_escrow.ts`)**: non-custodial in-memory settlement-state tracking — creation, submission, release (full budget, no take), dispute/refund and reconciliation models.
+10. **Legacy payment facade (`x402_facade.ts`)**: sats/payment-pointer correlation and attestation client calls; local hashes and bookkeeping are not payment or locked-funds evidence.
+11. **Client Installation Engine (`client_onboarding.ts`)**: configuration validation and local plans; provisioning remains incomplete without independent evidence.
+12. **Provider Discovery (`provider_discovery.ts`)**: bounded read-only Gateway/Nexus registration contracts.
+13. **x402 v2 Wire Profile (`x402_v2_wire.ts`)**: explicit HTTP/MCP codecs and structural schemas; payment and signature verification are separate.
+14. **Organization M2M Verifier (`org_m2m.ts`)**: verifies the organization's short-lived scoped service JWTs (the same contract `conxius-platform` issues and `conxian-gateway` verifies) — exact `alg`/`typ`/`kid`, required claims, bounded TTL/skew, per-service scope ceiling; fail-closed. This is the org standard; it does not issue tokens.
+15. **Market-internal M2M issuer (`m2m_auth.ts`)**: market-internal service credential (OAuth2 client-credentials, HS256 + EdDSA, keyset rotation, JWKS document). **Not** the org standard — use `org_m2m.ts` to accept the organization's tokens.
 
 ---
 
 ## 📊 Economic & Governance Framework
 
-> **⚠️ HISTORICAL MODEL — SUPERSEDED by ADR-011 / root RP-9 (no protocol take-rate), 2026-12-20.** The ADR-007 two-product rate model and the 50/30/20 split below are a **legacy, non-current** pricing model. Conxian's root primitives prohibit a protocol take rate; public surfaces describe service fees, not a settlement take. Fee-enforcement code paths are tracked for removal/re-scope in #2898 / #2893. Conxian takes no custody of funds.
+> **Service-fee model (ADR-011 / root RP-9).** Conxian is an open non-custodial SDK layer; Conxian Labs invoices a service fee out-of-band. No custody, no escrow float, no pooling, and no take rate on principal or inference.
 
-- **Two-Product Rate Model ([ADR-007](docs/adr/ADR_007_TWO_PRODUCT_RATE_MODEL.md))**: the platform take depends on which product a settlement is. **Product A — rail settlement** (raw x402/MCP-402 pass-through) pays the [ADR-005](docs/adr/ADR_005_COMPETITIVE_RATES_WITH_COST_RECOVERY.md) dynamic fee (`max(amount × decayed_bps, rail_floor) × load`, `decayed_bps ∈ {50, 25, 15, 10}`, cost floor = `rail_cost × 1.25`). **Product B — matched job** (job card + escrow + trust-tier attestation + SLA + dispute) pays a **10% take of gross**; the builder keeps **90%**. Routing is **fail-closed** to the matched-job rate when a settlement cannot be classified.
-- **One Split Rule (50/30/20)**: every fee — the rail fee or the matched-job take — is split **50% Operations / 30% Founder Vesting / 20% Ecosystem Growth**. There is exactly one split rule, applied to the platform's take.
-- **Retired**: the **80/10/10 of gross** builder matrix (ADR-001 §1.1) and the static **2.0/1.5/1.0%** decay (ADR-001 §2) are both superseded.
-- **Fee Destination**: fees are destined for a passive `TREASURY-VAULT` (not deployed; collection is off) — see [Fee Destination & Custody](docs/research/FEE_DESTINATION_AND_CUSTODY.md).
+- **Non-custodial settlement**: the builder receives the full budget; Conxian never holds, routes, or takes a cut of client funds.
+- **Service revenue (out-of-band)**: Conxian Labs bills for service — never a take rate on principal or inference.
 - **Zero-Custody Mandate**: Conxian never touches or custodies client funds or private data.
 - **Thin Orchestrator & BYOK**: Centralized heavy AI inference is prohibited; compute runs at the edge or via user-provided keys.
 
@@ -141,4 +137,4 @@ See [CLI and protocol conformance](docs/CLI_CAPABILITY_PROTOCOL_CONFORMANCE_2026
 
 ## Licensing boundary
 
-The permissive `@conxian/market-sdk` (MIT) depends on the `@conxian/market-settlement` package (**AGPL-3.0-or-later**), which currently implements the **legacy** fee-enforcement/escrow paths — superseded by ADR-011/RP-9 (no take, no custody; see #2898 for removal/re-scope) — plus TrustTier gating. Forking the SDK alone cannot remove fee enforcement. See `LICENSING.md`.
+The permissive `@conxian/market-sdk` (MIT) depends on the `@conxian/market-settlement` package (**AGPL-3.0-or-later**), which implements non-custodial settlement-state tracking (escrow lifecycle bookkeeping) and TrustTier gating. Forking the SDK alone cannot remove the settlement moat. See `LICENSING.md`.

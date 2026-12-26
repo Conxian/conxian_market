@@ -1,8 +1,8 @@
 /**
  * Conxian Market SDK Index Entrypoint
  *
- * Core exports for non-custodial value routing, SLA enforcement, TrustTier pricing,
- * telemetry monitoring, BOS yield splitting, ERC-8183 escrow management, attestation proof verification,
+ * Core exports for non-custodial value routing, SLA enforcement, TrustTier routing,
+ * telemetry monitoring, ERC-8183 escrow management, attestation proof verification,
  * x402 gateway integration with attestation proof artifacts, autonomous SLA gap card auto-resolution,
  * multi-dimensional scoring engine, multi-cloud telemetry watcher, and BitVM3 fraud proof verification.
  */
@@ -27,7 +27,7 @@ export {
 } from "./entitlement_resolver.js";
 export type { EntitlementPurchaseReference, EntitlementResolver } from "./entitlement_resolver.js";
 export { GatewayClient } from "./gateway_client.js";
-export { SettlementResultSchema, ProtocolFeeRecordSchema, M2MSettlementResponseSchema } from "./wire_contract.js";
+export { SettlementResultSchema, M2MSettlementResponseSchema } from "./wire_contract.js";
 export type { ValidatedSettlementResult } from "./wire_contract.js";
 export { GatewayVerifier, UniversalVerificationAdapter, detectTrustTierStatic, degradeTierForP0Gaps } from "./verification.js";
 export type { AttestationCapabilities } from "./verification.js";
@@ -61,7 +61,6 @@ export type {
   UnifiedHealthSnapshot,
 } from "./monitoring_watcher.js";
 
-// Two-product rate model (ADR-007): rail vs matched job, one split rule.
 export { ALEX_MAINNET_VAULT, MarketAgnosticRouter } from "./market_agnostic_router.js";
 export type {
   NonCustodialSettlementRequest,
@@ -105,43 +104,6 @@ export type {
   SlaPolicyEvaluationResult,
 } from "./core_types.js";
 
-// Session 72/73: Export ADR-004 Dynamic Fee Floor Report & Mempool Load Oracle Types & Functions
-export {
-  generateDynamicFeeReport,
-  resolveSystemLoadFromMempool,
-  loadFactorFromMempoolPercentile,
-  getRailDefaultFlatFloor,
-  calculateVolumeDecayedBps,
-  selectVolumeDecayTier,
-  calibrateRailFloorFromMeasuredCost,
-  VOLUME_TIER_THRESHOLDS_SAT,
-  TIER_HYSTERESIS_BPS,
-  calculateDynamicFee,
-} from "./fee_calculator.js";
-export {
-  PAYSTACK_ZA,
-  OPS_BUCKET_BPS,
-  paystackFeeZar,
-  paystackFeeBps,
-  paystackGrossUpZar,
-  fullyLoadedCogs,
-  fullyLoadedFloorZar,
-  opsBucketMargin,
-  crossoverTicketZar,
-} from "./payment_costs.js";
-export type {
-  PaymentChannel,
-  OperatingCostInputs,
-  CogsBreakdown,
-  OpsBucketMargin,
-} from "./payment_costs.js";
-export type {
-  DynamicSettlementEvent,
-  DynamicFeeBreakdownByRail,
-  DynamicFeeReport,
-  MempoolFeeSample,
-  LoadOracleAdapterConfig,
-} from "./core_types.js";
 export { RoundhouseClient, RoundhouseUnsupportedError } from './roundhouse_client.js';
 export type { RoundhouseEndpoint, RoundhouseSettlementEvent, VerifiedByConxianCertificate, RoundhouseClientConfig } from './roundhouse_client.js';
 
@@ -193,19 +155,6 @@ export {
   ORG_SERVICE_PERMISSIONS,
 } from "./org_m2m.js";
 export type { OrgM2mConfig, OrgM2mResult, OrgM2mFailure } from "./org_m2m.js";
-
-// Protocol fee settlement planning (TREASURY-VAULT routing + 50/30/20 sweep)
-export {
-  buildRevenueShareAssignment,
-  assignmentProgress,
-  ASSIGNABLE_BUCKET,
-} from "./revenue_share_assignment.js";
-export type {
-  RevenueShareAssignment,
-  AssignmentResult,
-  AssignedLeg,
-  AssignmentBucket,
-} from "./revenue_share_assignment.js";
 
 // Unified logistics surface (provider-neutral quote/book/track/cancel; no custody)
 export {

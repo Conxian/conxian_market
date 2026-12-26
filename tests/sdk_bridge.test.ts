@@ -14,7 +14,6 @@ describe("ConxianMarketSDK Bridge - Capability Summary & TrustTier Middleware", 
     expect(sdk.slaEngine).toBeDefined();
     expect(sdk.monitoringWatcher).toBeDefined();
     expect(sdk.trustTierMiddleware).toBeDefined();
-    expect(sdk.bosYieldSplitter).toBeDefined();
     expect(sdk.marketAgnosticRouter).toBeDefined();
     expect(sdk.jobCardEscrowEngine).toBeDefined();
     expect(sdk.multiDimensionalScoring).toBeDefined();
@@ -28,10 +27,8 @@ describe("ConxianMarketSDK Bridge - Capability Summary & TrustTier Middleware", 
     expect(summary.totalCapabilities).toBe(38);
     expect(summary.coreCapabilities).toBe(18);
     expect(summary.trustTierMiddlewareEnabled).toBe(true);
-    expect(summary.bosYieldSplitterEnabled).toBe(true);
     expect(summary.marketAgnosticRouterEnabled).toBe(true);
     expect(summary.jobCardEscrowEngineEnabled).toBe(true);
-    expect(summary.treasuryGovernanceEnabled).toBe(true);
     expect(summary.agentRegistryEnabled).toBe(true);
     expect(summary.mcp402FacadeEnabled).toBe(true);
     expect(summary.multiDimensionalScoringEnabled).toBe(true);
@@ -49,34 +46,10 @@ describe("ConxianMarketSDK Bridge - Capability Summary & TrustTier Middleware", 
     });
 
     expect(pipelineResult.effectiveTier).toBe(TrustTier.Expedient);
-    expect(pipelineResult.fee.feeSat).toBe(2_500n); // 50 bps for Lightning
     expect(pipelineResult.selectedRail).toBe(SettlementRail.Lightning);
     expect(pipelineResult.wireHeaders["x-conxian-tier"]).toBe("EXPEDIENT");
   });
 
-  it("exposes BOS yield splitting, fee decay, vesting, and inference verification directly", async () => {
-    const sdk = await ConxianMarketSDK.connect(dummyConfig);
-
-    const split = sdk.calculateYieldSplit(100_000n, {
-      product: "matched_job",
-    });
-    expect(split.builderSat).toBe(90_000n);
-    expect(split.takeSat).toBe(10_000n);
-
-    // The fee comes from the canonical dynamic model, then splits 50/30/20.
-    const fee = sdk.calculateDynamicFee({ tier: TrustTier.Expedient, rail: SettlementRail.AlexStacks, amountSat: 1_000_000n });
-    const feeDist = sdk.distributeProtocolFee(fee.effectiveFeeSat);
-    expect(feeDist.feeSat).toBe(fee.effectiveFeeSat);
-    expect(feeDist.operationsTreasurySat + feeDist.founderCompensationSat + feeDist.ecosystemGrowthSat).toBe(fee.effectiveFeeSat);
-
-    const policy = sdk.verifyInferencePolicy({
-      isCentralizedInference: false,
-      handlesPrivateKeys: false,
-      usesMcpHandoff: true,
-      usesEnclaveSdk: false,
-    });
-    expect(policy.compliant).toBe(true);
-  });
 });
 
 describe("ConxianMarketSDK Bridge - Multi-Dimensional Scoring, Telemetry & BitVM3 Verification (Session 75)", () => {
@@ -109,7 +82,7 @@ describe("ConxianMarketSDK Bridge - Multi-Dimensional Scoring, Telemetry & BitVM
     expect(score.tierMultiplier).toBe(1.25);
   });
 
-  it("exposes multi-cloud telemetry aggregation and yield validation via SDK bridge", async () => {
+  it("exposes multi-cloud telemetry aggregation via SDK bridge", async () => {
     const sdk = await ConxianMarketSDK.connect(dummyConfig);
 
     const healthyTelemetry = {
@@ -138,11 +111,6 @@ describe("ConxianMarketSDK Bridge - Multi-Dimensional Scoring, Telemetry & BitVM
     const scorecard = sdk.aggregateMultiCloudTelemetry(healthyTelemetry);
 
     expect(scorecard.overallStatus).toBe("GREEN");
-
-    const realtimeValidation = sdk.validateYieldSplitRealtime(500_000n, healthyTelemetry);
-
-    expect(realtimeValidation.authorized).toBe(true);
-    expect(realtimeValidation.yieldSplit.builderSat).toBe(450_000n); // 90% of 500k (matched job)
   });
 
   it("exposes UniversalVerificationAdapter and BitVM3 fraud proof verification via SDK bridge", async () => {
@@ -257,12 +225,8 @@ describe("ConxianMarketSDK Bridge - Market-Agnostic Router & Job Card Escrow Int
 
     const release = sdk.evaluateAndReleaseJobCardEscrow("bridge-job-1", new Date().toISOString());
     expect(release.grossBudgetSat).toBe(2_000_000n);
-    expect(release.product).toBe("matched_job");
-    expect(release.feeSat).toBe(200_000n);            // 10% take
-    expect(release.yieldSplit.builderSat).toBe(1_800_000n); // builder keeps 90%
-    expect(release.settlementPlan.vaultSweep.intakeSat).toBe(200_000n);
-    expect(release.settlementPlan.instructions.length).toBe(2); // builder + vault intake
-    expect(release.settlementPlan.isSettleable).toBe(false); // fail-closed: no principals
+    // Builder receives the full budget; the service fee is billed out-of-band.
+    expect(release.netPayoutSat).toBe(2_000_000n);
   });
 
   it("exposes gap card auto-resolution and reputation recovery via SDK bridge", async () => {
@@ -418,45 +382,9 @@ describe("ConxianMarketSDK Bridge - SLA Penalty Settlement Integration", () => {
     expect(result.penaltyBps).toBe(5000); // 50%
     expect(result.totalPenaltySats).toBe(100_000n);
     expect(result.remainingEscrowBalanceSats).toBe(100_000n);
-    expect(result.clawback.clientRemediationBountySats).toBe(50_000n);
-    expect(result.clawback.treasuryFeeSats).toBe(50_000n);
+    expect(result.clawback.clientRemediationBountySats).toBe(100_000n);
     expect(result.gapCardIssued).toBe(true);
     expect(result.reputationDelta).toBe(-25);
-  });
-});
-
-describe("ConxianMarketSDK Bridge - Treasury Governance Integration", () => {
-  const dummyConfig = { baseUrl: "https://gateway.conxian.io" };
-
-  it("exposes validateTimelockAndMultisig and processFounderEscrowPayout via SDK bridge", async () => {
-    const sdk = await ConxianMarketSDK.connect(dummyConfig);
-
-    const timelockResult = sdk.validateTimelockAndMultisig({
-      transactionId: "TX-BRIDGE-001",
-      proposedByDid: "did:conxian:treasurer",
-      amountSat: 150_000_000n,
-      targetAddress: "0xaddress",
-      purpose: "Ecosystem Liquidity",
-      proposedAtTimestampIso: "2026-09-08T00:00:00Z",
-      executionTimestampIso: "2026-09-10T00:00:00Z", // 48 hours
-      signerSignatures: ["sig1", "sig2", "sig3"],
-    });
-
-    expect(timelockResult.authorized).toBe(true);
-    expect(timelockResult.validSignerCount).toBe(3);
-
-    const payoutResult = sdk.processFounderEscrowPayout({
-      founderId: "did:founder:charlie",
-      totalAllocatedSat: 12_000_000n,
-      monthsElapsed: 36,
-      monthlyBaseCapSat: 150_000n,
-      requestedBonusSat: 75_000n,
-      daoApprovedBonus: true,
-      escrowBalanceSat: 500_000n,
-    });
-
-    expect(payoutResult.isVested).toBe(true);
-    expect(payoutResult.totalPayoutSat).toBe(225_000n);
   });
 });
 
@@ -573,59 +501,6 @@ describe("ConxianMarketSDK Agent Identity & MCP-402 Integration", () => {
   });
 });
 
-describe("ConxianMarketSDK Bridge - ADR-004 dynamic fee wiring", () => {
-  const dummyConfig = { baseUrl: "https://gateway.conxian.io" };
-
-  it("exposes the dynamic fee calculator through the SDK", async () => {
-    const sdk = await ConxianMarketSDK.connect(dummyConfig);
-
-    expect(sdk.getRailDefaultFlatFloor(SettlementRail.Lightning)).toBe(10n);
-    expect(sdk.getVolumeDecayedBps("TIER_4")).toBe(10);
-
-    const fee = sdk.calculateDynamicFee({
-      tier: TrustTier.Expedient,
-      rail: SettlementRail.Lightning,
-      amountSat: 50n,
-      volumeDecayTier: "TIER_1",
-    });
-    expect(fee.effectiveFeeSat).toBe(10n);
-
-    const projection = sdk.projectDynamicRevenue({
-      name: "wire",
-      monthlyVolumeUsd: 100_000,
-      btcPriceUsd: 100_000,
-      averageTxnSat: 1000,
-      rail: SettlementRail.Lightning,
-      volumeDecayTier: "TIER_1",
-      systemLoadFactor: 1.0,
-    });
-    expect(projection.totalMonthlyFeeUsd).toBe(1_000);
-
-    const loadFactor = sdk.resolveSystemLoadFromMempool({
-      sample: { fastestFeeSatVb: 50, halfHourFeeSatVb: 30, hourFeeSatVb: 10, minimumFeeSatVb: 1, percentile: 75 }
-    });
-    expect(loadFactor).toBe(1.625);
-
-    const report = sdk.generateDynamicFeeReport(
-      [
-        {
-          settlementId: "sdk-set-01",
-          tier: TrustTier.Expedient,
-          rail: SettlementRail.Lightning,
-          amountSat: 50n,
-          timestamp: 1000,
-          builderId: "builder-1",
-        }
-      ],
-      1000,
-      2000
-    );
-    expect(report.totalSettlements).toBe(1);
-    expect(report.floorDominatedSettlements).toBe(1);
-    expect(report.totalFeeSat).toBe(10n);
-  });
-});
-
 describe("Session 76 SDK Bridge Capabilities", () => {
   const dummyConfig = { baseUrl: "https://gateway.conxian.io" };
 
@@ -650,14 +525,13 @@ describe("Session 76 SDK Bridge Capabilities", () => {
 
     const opp = sdk.scoreBusinessOpportunity({
       opportunityId: "OPP-SDK-76",
-      title: "SDK Escrow Yield Split",
+      title: "SDK Market Expansion",
       targetRail: "EVM_ERC8183",
       estimatedTamUsd: 20000000,
-      feeCapturePct: 10.0,
       technicalFeasibilityScore: 95,
       slaAlignmentScore: 90,
     });
     expect(opp.opportunityId).toBe("OPP-SDK-76");
-    expect(opp.projectedAnnualRevenueUsd).toBe(2000000);
+    expect(opp.overallOpportunityScore).toBeGreaterThan(0);
   });
 });

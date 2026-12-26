@@ -82,8 +82,8 @@ describe("MIT adoption core / AGPL settlement boundary (#278)", () => {
     expect(exportsMap["./settlement"]).toBeTruthy();
   });
 
-  it("fee enforcement and escrow live in the AGPL package, not the MIT core", () => {
-    for (const m of ["job_card_escrow", "protocol_fee_settlement", "trust_tier_middleware", "bos_yield_splitter"]) {
+  it("settlement-state tracking lives in the AGPL package, not the MIT core", () => {
+    for (const m of ["job_card_escrow", "trust_tier_middleware"]) {
       expect(existsSync(join(root, `packages/market-settlement/src/${m}.ts`))).toBe(true);
       expect(existsSync(join(root, `src/${m}.ts`))).toBe(false);
     }

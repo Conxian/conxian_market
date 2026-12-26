@@ -16,7 +16,8 @@ header. The full AGPL text is in `LICENSE-AGPL`; the MIT text is in `LICENSE`.
 
 ## Why
 
-These modules hold the **settlement, escrow and fee enforcement** logic. The
+These modules hold the **settlement and non-custodial escrow (settlement-state
+tracking) and trust-tier gating** logic. The
 adoption core stays MIT so it can be adopted freely (and donated to a neutral
 foundation), while the server-side value capture stays defensible: anyone running
 a modified moat module as a network service must offer the corresponding source
@@ -24,7 +25,7 @@ a modified moat module as a network service must offer the corresponding source
 
 ## The rule for contributors
 
-> If a competitor could fork the file and run it as a service to take revenue,
+> If a competitor could fork the file and run it as a service to earn revenue,
 > it belongs in the **AGPL settlement surface**. Everything else is **MIT core**.
 
 ## The rule is enforced, not documented
@@ -43,36 +44,31 @@ package could not lawfully have been published as MIT, and was not.
 ## MIT adoption core
 
 `agent_registry`, `client_onboarding`, `core_types`, `decentralized_systems`,
-`entitlement_resolver`, `fee_calculator`, `gateway_client`, `index`, `m2m_auth`,
+`entitlement_resolver`, `gateway_client`, `index`, `m2m_auth`,
 `market_agnostic_router`, `monitoring_watcher`, `multi_dimensional_scoring`,
-`org_m2m`, `payment_costs`, `provider_discovery`, `replay_guard`,
-`revenue_share_assignment`, `roundhouse_client`, `sla_engine`, `verification`,
+`org_m2m`, `provider_discovery`, `replay_guard`,
+`roundhouse_client`, `sla_engine`, `verification`,
 `wire_contract`, `x402_v2_wire`.
 
 ## AGPL settlement surface
 
-`settlement`, `settlement_surface`, `fee_product`, `treasury_report`,
+`settlement`, `settlement_surface`,
 `mpp_bridge`, `x402_facade`, `sdk_bridge`, `lightning_payment`, `mcp_402`, and
 everything in `packages/market-settlement/src/` (`job_card_escrow`,
-`protocol_fee_settlement`, `trust_tier_middleware`, `bos_yield_splitter`).
+`trust_tier_middleware`).
 
 ## Package boundary — #278
 
 - `@conxian/market-sdk` — the package root is MIT: client SDK, schemas, wire
-  contracts, fee *math*; donatable.
-- `@conxian/market-settlement` — a separate AGPL-3.0-or-later package holding fee
-  enforcement, escrow orchestration, protocol-fee accumulation and TrustTier
+  contracts; donatable.
+- `@conxian/market-settlement` — a separate AGPL-3.0-or-later package holding
+  non-custodial settlement-state tracking, escrow orchestration and TrustTier
   gating.
 
-The settlement surface imports the enforcement modules from
+The settlement surface imports the settlement-state modules from
 `packages/market-settlement`, so a fork of the SDK's MIT root alone cannot strip
-fee enforcement: the moat modules are reachable only through the AGPL entry point.
-
-`fee_calculator` stays pure math in the MIT core. It computes a fee; it does not
-enforce payment.
+the settlement moat: the moat modules are reachable only through the AGPL entry point.
 
 ## Related
 
-`ADR-004` (dynamic fee floor), `ADR-006` (fee destination and sweep), `ADR-007`
-(two-product rate model), `ADR-009` (unified pricing), `conxian-business#1790`
-(revenue-safe open-source programme), `conxian-business#278`.
+`conxian-business#1790` (revenue-safe open-source programme), `conxian-business#278`.

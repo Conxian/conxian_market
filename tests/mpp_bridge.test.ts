@@ -3,7 +3,6 @@ import {
   MPP_BRIDGE_PROFILE,
   MPP_AUTH_SCHEME,
   MPP_INTENTS,
-  mppIntentToProduct,
   parseMppChallengeHeader,
   encodeMppChallengeHeader,
   decodeMppRequest,
@@ -124,14 +123,6 @@ describe("MPP wire codecs (bounded, canonical)", () => {
   });
 });
 
-describe("MPP intent → ADR-007 product", () => {
-  it("maps charge/session to rail and subscription to matched job (fail-closed)", () => {
-    expect(mppIntentToProduct("charge")).toBe("rail");
-    expect(mppIntentToProduct("session")).toBe("rail");
-    expect(mppIntentToProduct("subscription")).toBe("matched_job");
-  });
-});
-
 describe("MppBridge.authorize (fail-closed)", () => {
   const ctx = { job, agentProviderDid: "did:conxian:agent-1" };
 
@@ -140,15 +131,14 @@ describe("MppBridge.authorize (fail-closed)", () => {
     const bridge = new MppBridge();
     const result = bridge.authorize(ch, credential(ch), ctx);
     expect(result.authorized).toBe(true);
-    expect(result.product).toBe("rail");
     expect(result.demand.amount).toBe("100000");
   });
 
-  it("prices a subscription at the matched-job product", () => {
+  it("authorizes a subscription intent", () => {
     const ch = challenge({ intent: "subscription" });
     const result = new MppBridge().authorize(ch, credential(ch), ctx);
     expect(result.authorized).toBe(true);
-    expect(result.product).toBe("matched_job");
+    expect(result.demand.amount).toBe("100000");
   });
 
   it("denies a credential that does not echo the challenge", () => {

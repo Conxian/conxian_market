@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Conxian Labs (Pty) Ltd
 //
-// Links the AGPL enforcement path (escrow / protocol-fee / trust-tier gating),
+// Links the AGPL enforcement path (non-custodial escrow / trust-tier gating),
 // so this file is AGPL-3.0-or-later. See LICENSING.md.
 
 /**
@@ -18,10 +18,9 @@
 
 import { createHash } from "node:crypto";
 import type { AttestationCertificate, JobCard, SettlementRail, TrustTier } from "./core_types.js";
-import { SettlementRail as Rail, TrustTier as Tier } from "./core_types.js";
+import { TrustTier as Tier } from "./core_types.js";
 import type { EscrowCreationParams, EscrowRecord } from "../packages/market-settlement/src/job_card_escrow.js";
 import { JobCardEscrowEngine } from "../packages/market-settlement/src/job_card_escrow.js";
-import { BosYieldSplitter } from "../packages/market-settlement/src/bos_yield_splitter.js";
 import { GatewayVerifier } from "./verification.js";
 
 export const X402_SCHEME = "x402" as const;
@@ -308,15 +307,5 @@ export class X402EscrowGateway {
       escrowRecord,
       trustProof: verificationResult.trustProof,
     };
-  }
-
-  /** Preview the take split for an x402 demand (a rail call by default). */
-  previewYieldSplit(demand: X402PaymentDemand, product: "rail" | "matched_job" = "rail") {
-    const grossAmount = BigInt(demand.amount);
-    return BosYieldSplitter.calculateYieldSplit(grossAmount, {
-      product,
-      tier: Tier.Managed,
-      rail: demand.rail ?? Rail.Lightning,
-    });
   }
 }

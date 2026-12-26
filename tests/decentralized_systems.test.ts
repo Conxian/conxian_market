@@ -81,16 +81,14 @@ describe("Commercial Business Opportunity Evaluator", () => {
   it("scores high-value cross-chain x402 opportunity", () => {
     const input: BusinessOpportunityInput = {
       opportunityId: "OPP-001",
-      title: "Cross-Chain x402 Value Routing Fees",
+      title: "Cross-Chain x402 Value Routing",
       targetRail: "STACKS_SBTC",
       estimatedTamUsd: 50000000, // $50M
-      feeCapturePct: 2.0, // 2%
       technicalFeasibilityScore: 90,
       slaAlignmentScore: 95,
     };
     const scorecard = scoreBusinessOpportunity(input);
     expect(scorecard.opportunityId).toBe("OPP-001");
-    expect(scorecard.projectedAnnualRevenueUsd).toBe(1000000); // $1M
     expect(scorecard.overallOpportunityScore).toBeGreaterThanOrEqual(85);
     expect(scorecard.feasibilityTier).toBe("HIGH");
   });
@@ -101,13 +99,11 @@ describe("Commercial Business Opportunity Evaluator", () => {
       title: "Fedimint Micro-Payment Clearing",
       targetRail: "FEDIMINT_MINT",
       estimatedTamUsd: 10000000, // $10M
-      feeCapturePct: 1.0, // 1%
       technicalFeasibilityScore: 80,
       slaAlignmentScore: 85,
     };
     const scorecard = scoreBusinessOpportunity(input);
     expect(scorecard.opportunityId).toBe("OPP-002");
-    expect(scorecard.projectedAnnualRevenueUsd).toBe(100000); // $100k
     expect(scorecard.feasibilityTier).toBe("MEDIUM");
   });
 });
