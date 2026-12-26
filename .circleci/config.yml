@@ -10,6 +10,25 @@ version: 2.1
 orbs:
   conxian: conxian/ci@0.1.1
 
+jobs:
+  # CircleCI Smarter Testing. The `tests` suite lives in .circleci/test-suites.yml
+  # (vitest). The CircleCI CLI + testsuite extension are pre-installed in the cimg
+  # container; do NOT install the local extension in CI (it fails closed). parallelism
+  # enables static test splitting; results upload via the suite's store-test-results.
+  tests:
+    docker:
+      - image: cimg/node:26.13.1
+    parallelism: 2
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: install deps
+          command: npm ci
+      - run:
+          name: test (split by timing across nodes, results to the Tests tab)
+          command: circleci testsuite run "tests"
+
 workflows:
   ci:
     jobs:
@@ -17,8 +36,5 @@ workflows:
           name: verify
           package_manager: npm
           build_cmd: npm run build
-      - conxian/node-test:
-          name: tests
-          package_manager: npm
-          runner: vitest
+      - tests:
           requires: [verify]
